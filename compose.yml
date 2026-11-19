@@ -1,0 +1,75 @@
+services:
+  ollama:
+    image: docker.io/ollama/ollama:0.40.14
+    ports:
+      - 11434 
+    volumes:
+      - ./ollama/ollama:/root/.ollama:Z
+    container_name: ollama
+    pull_policy: always
+    tty: true
+    restart: always
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+      - OLLAMA_HOST="0.0.0.0"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all 
+              capabilities: [gpu]
+
+  ollama-webui:
+    image: ghcr.io/open-webui/open-webui:0.12.5
+    container_name: ollama-webui
+    volumes:
+      - ./ollama/ollama-webui:/app/backend/data:Z
+    ports:
+      - 8080:8080
+    environment: # https://docs.openwebui.com/getting-started/env-configuration#default_models
+      OLLAMA_BASE_URL: http://ollama:11434 #comma separated ollama hosts
+      WEBUI_AUTH: False
+      OFFLINE_MODE: True
+      WEBUI_SECRET_KEY: t0p-s3cr3t
+      CHROMA_HTTP_PORT: 8000
+      CHROMA_HTTP_HOST: chromadb
+      CHROMA_TENANT: default_tenant
+      VECTOR_DB: chroma
+      WEBUI_NAME: Aled 
+      CORS_ALLOW_ORIGIN: "*"
+      CONTENT_EXTRACTION_ENGINE: "tika"
+      RAG_EMBEDDING_MODEL_TRUST_REMOTE_CODE: False
+      RAG_EMBEDDING_ENGINE: ollama
+      RAG_EMBEDDING_MODEL: all-minilm
+    restart: unless-stopped
+    depends_on:
+      - chromadb
+
+  tika:
+    image: docker.io/apache/tika:4.2.0-1
+    restart: on-failure
+    ports:
+      - "9998"
+    volumes:
+      - ./tika/tika-config.json:/tika-config.json:Z
+
+  chromadb:
+    image: chromadb/chroma:1.5.9
+    hostname: chromadb
+    volumes:
+      - ./chroma:/data:Z
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ALLOW_RESET=TRUE
+      - PERSIST_DIRECTORY=/chroma/chroma
+    ports:
+      - "8000"
+
+  jupyter:
+    image: quay.io/jupyter/minimal-notebook:notebook-7.6.5 
+    container_name: jupyter 
+    volumes:
+      - ./jupyter:/home/jovyan/work:Z
+    ports:
+      - "8888:8888"

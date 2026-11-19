@@ -1,6 +1,6 @@
 .*.swp
 .*.swo
 .*.swi
-./ollama/
-./chroma/
-./ipynb_checkpoints/
+ollama/
+chroma/
+.ipynb_checkpoints/
