@@ -73,3 +73,19 @@ services:
       - ./jupyter:/home/jovyan/work:Z
     ports:
       - "8888:8888"
+      - "7860:7860"
+
+  rag:
+    build: ./app 
+    container_name: rag 
+    volumes:
+      - ./app:/usr/src/app:Z
+      - ./docs:/usr/src/app/docs:Z
+    ports:
+      - "7869:7869"
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - chromadb
+      - tika 
+      - ollama 
