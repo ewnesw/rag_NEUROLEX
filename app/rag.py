@@ -10,6 +10,7 @@ import requests
 import json
 import chromadb
 import gradio as gr
+from gradio import Server
 
 
 
@@ -59,6 +60,23 @@ def query_rag(question,history,use_rag,temp,n_res): # args come from gradio.Chat
     r = requests.post(url="http://ollama:11434/api/generate",headers={"Content-Type": "application/json"},json={"model":'ministral-3:3b',"prompt":prompt,"stream":False,"options":{"temperature":temp}})
     return r.json()["response"]
 
+def display_data(data):
+    return
+
+def rag_interface():
+    chat = gr.ChatInterface(
+        fn=query_rag,
+        additional_inputs=[gr.Checkbox(label="use_rag",show_label=True),
+                           gr.Slider(minimum=0.0,maximum=1.0,step=0.1,value=0.3,label="temperature",show_label=True),
+                           gr.Number(label="number of query similarities results",show_label=True,value=10,precision=0,minimum=1,maximum=100,step=1)],
+        show_progress="full",
+        api_name="predict"
+    )
+    analytics=gr.Interface(display_data,gr.Textbox(),gr.Plot())
+    interface=gr.TabbedInterface([chat,analytics])
+
+    return interface 
+
 def generate_rag_context(folder):
     print("getting files in folder "+folder+" ...")
     files = get_files(folder)
@@ -95,14 +113,6 @@ if __name__ == '__main__':
     nltk.download("punkt_tab")
     global collection 
     collection = init_chromadb("./docs")
-    demo = gr.ChatInterface(
-        fn=query_rag,
-        additional_inputs=[gr.Checkbox(label="use_rag",show_label=True),
-                           gr.Slider(minimum=0.0,maximum=1.0,step=0.1,value=0.3,label="temperature",show_label=True),
-                           gr.Number(label="number of query similarities results",show_label=True,value=10,precision=0,minimum=1,maximum=100,step=1)],
-        show_progress="full",
-        api_name="predict"
-    )
-    
+    demo = rag_interface()    
     demo.launch(server_port=7869,server_name="0.0.0.0")
 
