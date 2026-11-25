@@ -1,12 +1,9 @@
+from files import *#local import of files.py
 
-import App.files
-import tika 
-from tika import parser
 import datetime
 import os
 import re
 import nltk
-from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 import string
 import requests
@@ -15,116 +12,42 @@ import chromadb
 import gradio as gr
 
 
-def init_chromadb():
-    chroma_client = chromadb.HttpClient(host="chromadb", port=8000)
-    collection = chroma_client.get_or_create_collection("TCP-IP")
-    return collection
 
-def get_files(path):
-    files = list()
-    formats=[".pdf",".docx",".txt",".html",".htm",".md"]
-    for x in os.listdir("./docs"):
-        for y in formats:
-            if x.endswith(y):
-            # Prints only text file present in My Folder
-                files.append(x)
-    return files
-
-#def clean_pdf(text):
-#    tmp = parser.from_file("./docs/" + file)
-#    par = tmp["content"].split("\n\n")
-#    par = [p for p in par if p != '']
-#    cleaned_par=[]
-#    for p in par:
-#        cleaned_par.append(p.replace("\n"," "))
-#    cleaned_par = [x for x in cleaned_par if x.count(" ")+1 > 10]
-#    return cleaned_par
-#
-#def clean_md(text):
-#    tmp = parser.from_file("./docs/" + file)
-#    par = tmp["content"].split("\n\n")
-#    par = [p for p in par if p != '']
-#    cleaned_par=[]
-#    for p in par:
-#        cleaned_par.append((p.replace("\n"," ")).replace("\t"," "))
-#    return cleaned_par
-#
-#def clean_html(text):
-#    tmp = parser.from_file("./docs/" + file)
-#    par = tmp["content"].split("\n\n")
-#    par = [p for p in par if p != '']
-#    cleaned_par=[]
-#    for p in par:
-#        cleaned_par.append((p.replace("\n"," ")).replace("\t"," "))
-#    return cleaned_par
-
-def clean_text(text, rm_punct=False):
-    tokens = word_tokenize(text.lower())
-    if rm_punct:
-        tokens=[x for x in tokens if x not in string.punctuation and x != "`" and x != "''" and x != "," and x != "-" and x != "~~" and x != "--"]
-    #stop_words = set(stopwords.words("english"))
-    #filtered_tokens = [x for x in clean_text if x not in stop_words]
-    #res = " ".join(clean_text)
-    #return res, len(res)
-    return tokens, len(tokens)
-
-def clean_files(text, parser):
-    match (parser):
-        case "text":
-            return clean_text(text) 
-
-def parse_file(path):
-    match path.split(".")[-1]:
-        case _:
-            parser = "text" 
-
-    response = requests.put("http://tika:9998/tika/json",files={'upload_file': open(path,'rb')})
-    document = response.json()
-    cleaned, length = clean_files(document["tk:content"],parser)
-    return {"source": path.split("/")[-1],
-            "format": document["Content-Type"],
-            "processing_date": str(datetime.date.today()),
-            "length": length,
-            "tokens": cleaned} 
-
-def chunk_tokens(tokens,length, ssize=100, overlap=20):
-    chunks = []
-    i=0
-    while(i+ssize < length):
-        chunks.append(" ".join(tokens[i:i+ssize]))
-        i = i+ssize-overlap
-    chunks.append(" ".join(tokens[i:]))
-    return chunks 
-
-def embed_chunks(chunks):
-    r = requests.post(url="http://ollama:11434/api/embed",headers={"Content-Type": "application/json"},json={"model": "all-minilm","input":chunks})
-    return r.json()["embeddings"] 
-
-def query_embedding(question):
+def query_embedding(question): # embed user query to use in vector similarities
     tokens, length = clean_text(question)
     chunks = chunk_tokens(tokens,length)
     r = requests.post(url="http://ollama:11434/api/embed",headers={"Content-Type": "application/json"},json={"model": "all-minilm","input":chunks})
     return r.json()["embeddings"]
 
-def query_similarities(question, n_res=15):
-    qres = collection.query(
-    query_embeddings=query_embedding(question),
+def query_similarities(question, n_res=15): # n_res could be set to mandatory arg but in case of future use out of 
+    qres = collection.query(                # query_rag() this might be useful 
+    query_embeddings=query_embedding(question), #embeddings of user query
     n_results=n_res
     )
+    print(qres["distances"][0]) # printing distances for debugging purposes, query result format :"distances":[[0.12, 0.21]]
     return qres
 
-def query_context(query_results):
+def query_context(query_results): # create context by concatenation of retrieved chunks
     context=""
     for i in range(len(query_results)):
         context+=query_results[i]
     return context
 
-def query_rag(question,history,use_rag,temp,n_res):
-    prompt=question
-    print(history)
+def query_rag(question,history,use_rag,temp,n_res): # args come from gradio.ChatInterface, with question,history 
+    prompt=question # being default output, use_rag:gr.Checkbox,temp:gr.Slider,n_res:gr.Number
+    print(history) # showing history in logs have to try to use with context, might loose information with small models
     if use_rag:
-        context=query_context(query_similarities(question,n_res=n_res)["documents"][0])
-        prompt = f"""Use ONLY the information in the CONTEXT below to answer the QUESTION.
+        # query result of chromadb class QueryResult :
+        #class QueryResult(TypedDict):
+        #    ids: List[IDs]
+        #    embeddings: Optional[List[Embeddings]]
+        #    documents: Optional[List[List[Document]]]
+        #    uris: Optional[List[List[URI]]]
+        #    metadatas: Optional[List[List[Metadata]]]
+        #    distances: Optional[List[List[float]]]
+        #    included: Include
+        context=query_context(query_similarities(question,n_res=n_res)["documents"][0]) # prompt template coming from https://dataskillblog.com/rag-with-ollama-tutorial
+        prompt = f"""Use ONLY the information in the CONTEXT below to answer the QUESTION. 
             If the answer is not in the context, say you don't know.
              
             CONTEXT:
@@ -158,19 +81,25 @@ def generate_rag_context(folder):
             } for x in document["chunks"]]
         )
 
+# init connection to chromadb docker service, return collection to global variable
+def init_chromadb(folder):
+    chroma_client = chromadb.HttpClient(host="chromadb", port=8000)
+    collection = chroma_client.get_collection(name="TCP-IP")
+    if collection==None: # assert collection exists, if not generate and fill embeddings from files in firectory arg
+        collection = chroma_client.create_collection(name="TCP-IP")
+        generate_rag_context(folder) # need to find a way to assert collection ne  
+    return collection
 
 if __name__ == '__main__':
-    nltk.download("punkt")
+    nltk.download("punkt") # download in case of fresh install
     nltk.download("punkt_tab")
     global collection 
-    collection = init_chromadb()
-    #generate_rag_context("./docs") 
+    collection = init_chromadb("./docs")
     demo = gr.ChatInterface(
         fn=query_rag,
         additional_inputs=[gr.Checkbox(label="use_rag",show_label=True),
                            gr.Slider(minimum=0.0,maximum=1.0,step=0.1,value=0.3,label="temperature",show_label=True),
                            gr.Number(label="number of query similarities results",show_label=True,value=10,precision=0,minimum=1,maximum=100,step=1)],
-        #outputs=["markdown"],
         show_progress="full",
         api_name="predict"
     )
