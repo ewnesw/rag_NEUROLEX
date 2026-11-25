@@ -1,3 +1,5 @@
+
+import App.files
 import tika 
 from tika import parser
 import datetime
@@ -15,8 +17,6 @@ import gradio as gr
 
 def init_chromadb():
     chroma_client = chromadb.HttpClient(host="chromadb", port=8000)
-    collection = chroma_client.get_or_create_collection("TCP-IP")
-    chroma_client.delete_collection("TCP-IP")
     collection = chroma_client.get_or_create_collection("TCP-IP")
     return collection
 
@@ -119,10 +119,11 @@ def query_context(query_results):
         context+=query_results[i]
     return context
 
-def query_rag(question,use_rag):
+def query_rag(question,history,use_rag,temp,n_res):
     prompt=question
+    print(history)
     if use_rag:
-        context=query_context(query_similarities(question,n_res=15)["documents"][0])
+        context=query_context(query_similarities(question,n_res=n_res)["documents"][0])
         prompt = f"""Use ONLY the information in the CONTEXT below to answer the QUESTION.
             If the answer is not in the context, say you don't know.
              
@@ -132,7 +133,7 @@ def query_rag(question,use_rag):
             QUESTION: {question}
             """
     print(prompt)
-    r = requests.post(url="http://ollama:11434/api/generate",headers={"Content-Type": "application/json"},json={"model":'ministral-3:3b',"prompt":prompt,"stream":False})
+    r = requests.post(url="http://ollama:11434/api/generate",headers={"Content-Type": "application/json"},json={"model":'ministral-3:3b',"prompt":prompt,"stream":False,"options":{"temperature":temp}})
     return r.json()["response"]
 
 def generate_rag_context(folder):
@@ -163,11 +164,14 @@ if __name__ == '__main__':
     nltk.download("punkt_tab")
     global collection 
     collection = init_chromadb()
-    generate_rag_context("./docs") 
-    demo = gr.Interface(
+    #generate_rag_context("./docs") 
+    demo = gr.ChatInterface(
         fn=query_rag,
-        inputs=["text","checkbox"],
-        outputs=["markdown"],
+        additional_inputs=[gr.Checkbox(label="use_rag",show_label=True),
+                           gr.Slider(minimum=0.0,maximum=1.0,step=0.1,value=0.3,label="temperature",show_label=True),
+                           gr.Number(label="number of query similarities results",show_label=True,value=10,precision=0,minimum=1,maximum=100,step=1)],
+        #outputs=["markdown"],
+        show_progress="full",
         api_name="predict"
     )
     
