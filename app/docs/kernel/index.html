@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en" data-color-scheme="system">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>The Truth About the Intel&#x27;s Hidden Minix OS and Security Concerns</title>
+
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#0a8a81">
+
+
+    <link rel="preload" href="/assets/dist/app.min.js?v=eAja6NYPBFWggm2t" as="script">
+    <link rel="preload" href="/assets/dist/app.min.css?v=_G4739H8Y2aBOjoY" as="style">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+
+  <style> 
+    body { 
+      --font-headings: var(--gh-font-heading, var(--font-system));
+      --font-body: var(--gh-font-heading, var(--font-system));
+    }
+  </style>
+
+    <link rel="preload stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" 
+          as="style" onload="this.onload=null;this.rel='stylesheet'" crossorigin>
+    <style>body { --font-body: var(--gh-font-body, 'Figtree'), sans-serif; --font-headings: var(--gh-font-heading, 'Figtree'), sans-serif; }</style>
+
+
+
+
+
+
+
+    <script async defer src="/assets/dist/app.min.js?v=eAja6NYPBFWggm2t"></script>
+
+    <script src="https://cdn.fastcomments.com/js/widget-comment-count.min.js"></script>
+
+    <link rel="stylesheet" type="text/css" href="/assets/dist/app.min.css?v=_G4739H8Y2aBOjoY">
+
+    
+<style>    
+    #pmLink {        
+        visibility: hidden;               
+        text-decoration: none;        
+        cursor: pointer;        
+        background: transparent;        
+        border: none;    
+    }
+
+    #pmLink:hover {        
+        visibility: visible;        
+        color: grey;    
+    } 
+</style>
+
+    <link rel="preconnect" href="https://a.pub.network/" crossorigin />
+    <link rel="preconnect" href="https://b.pub.network/" crossorigin />
+    <link rel="preconnect" href="https://c.pub.network/" crossorigin />
+    <link rel="preconnect" href="https://d.pub.network/" crossorigin />
+    <link rel="preconnect" href="https://c.amazon-adsystem.com" crossorigin />
+    <link rel="preconnect" href="https://s.amazon-adsystem.com" crossorigin />
+    <link rel="preconnect" href="https://btloader.com/" crossorigin />
+    <link rel="preconnect" href="https://api.btloader.com/" crossorigin />
+    <link rel="preconnect" href="https://confiant-integrations.global.ssl.fastly.net" crossorigin />
+
+    <link rel="stylesheet" href="https://a.pub.network/core/pubfig/cls.css">
+    <script data-cfasync="false" type="text/javascript">
+      var freestar = freestar || {};
+      freestar.queue = freestar.queue || [];
+      freestar.config = freestar.config || {};
+      freestar.config.enabled_slots = [];
+      freestar.initCallback = function () { (freestar.config.enabled_slots.length === 0) ? freestar.initCallbackCalled = false : freestar.newAdSlots(freestar.config.enabled_slots) }
+    </script>
+    <script src="https://a.pub.network/itsfoss/pubfig.min.js" data-cfasync="false" async></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-24863836-4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'UA-24863836-4');
+</script>
+
+    <style>
+  :root {
+    --global-max-width: 1320px; /* site max width */
+    --global-content-width: 680px; /* post-content-width */
+    --global-wide-width: 960px; /* site max width */
+    --global-post-hero-content-max-width: 768px;
+    --global-radius: 5px; /* default radius */
+    --global-gallery-gap: 1em; /* Image gallery distance between images */
+    --global-hyphens: none; /* none/auto */
+    --global-header-height: 72px;
+    --global-theme-notifications: visible; /* visible/hidden */
+    --global-progress-bar: visible; /* visible/hidden */
+    --global-content-preview-fading: 0%; /* 50%-100% for fading effect */
+    --global-hero-img-filter: ;
+    --global-scroll-behavior: auto;
+  }
+</style>
+
+<script>
+  let preferredTheme = localStorage.getItem('PREFERRED_COLOR_SCHEME') || `system`;
+  document.documentElement.setAttribute('data-color-scheme', preferredTheme);
+  
+  // Global values needed
+  const themeGlobal = {
+    currentPage: parseInt(''),
+    nextPage: parseInt(''),
+    nextPageLink: '',
+    maxPages: parseInt(''), 
+    lastPage: `` === `` ? true : false,
+    postsPerPage: parseInt('24'),
+    totalPosts: parseInt(''), 
+    scrollPos: 0,
+    imageLightbox: `true` === `true` ? true : false,
+    autoloadResources: false,
+    filterScrollBehavior: 'smooth'
+  }
+
+  // Calculate contrast & HSL value;
+  function getBrandColorInfo(hexcolor) {
+    // get contrast
+    if (hexcolor.slice(0, 1) === '#') { hexcolor = hexcolor.slice(1); }
+    if (hexcolor.length === 3) { hexcolor = hexcolor.split('').map(function (hex) { return hex + hex;}).join(''); }
+    let r = parseInt(hexcolor.substr(0,2),16), g = parseInt(hexcolor.substr(2,2),16), b = parseInt(hexcolor.substr(4,2),16);
+    let yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+    const colorContrast = (yiq >= 128) ? '#000' : '#fff';
+
+    //get HSL
+    r /= 255, g /= 255, b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h, s, l = (max + min)  /  2;  
+    if ( max == min ) { h = s = 0; } else {
+      let d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch(max){
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h /= 6;
+    }
+    const colorHSL = [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+
+    // return
+    return { colorContrast, colorHSL }
+  };
+
+  const brandColor = getBrandColorInfo("#0a8a81");
+  let style = document.createElement('style');
+  style.innerHTML = `:root { 
+    --color-brand-contrast: ${brandColor.colorContrast}; 
+    --color-brand-h: ${brandColor.colorHSL[0]};
+    --color-brand-s: ${brandColor.colorHSL[1]}%;
+    --color-brand-l: ${brandColor.colorHSL[2]}%;
+    --color-brand-hsl: ${brandColor.colorHSL[0]} ${brandColor.colorHSL[1]}% ${brandColor.colorHSL[2]}%;
+  }`
+  document.getElementsByTagName('head')[0].appendChild(style);
+</script>
+
+
+    
+    
+
+    <link rel="icon" href="https://itsfoss.com/content/images/size/w256h256/2025/11/android-chrome-512x512.png" type="image/png">
+    <link rel="canonical" href="https://itsfoss.com/fact-intel-minix-case/">
+    <link rel="alternate" type="text/markdown" href="https://itsfoss.com/fact-intel-minix-case.md">
+    <meta name="robots" content="max-image-preview:large">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    
+    <meta property="og:site_name" content="It&#x27;s FOSS">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="The Truth About the Intel&#x27;s Hidden Minix OS and Security Concerns">
+    <meta property="og:description" content="If you have an Intel-chipset based motherboard, there are great chances it is equipped with the Intel Management (Intel ME) unit. This is not new. And concerns regarding the privacy issue behind that little know feature were raised for several years. But suddenly, the blogosphere seems to have rediscovered">
+    <meta property="og:url" content="https://itsfoss.com/fact-intel-minix-case/">
+    <meta property="og:image" content="https://itsfoss.com/content/images/wordpress/2017/11/intel-processor.jpg">
+    <meta property="article:published_time" content="2017-11-10T23:39:44.000Z">
+    <meta property="article:modified_time" content="2017-11-18T09:22:14.000Z">
+    
+    <meta property="article:publisher" content="https://www.facebook.com/itsfoss">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Truth About the Intel&#x27;s Hidden Minix OS and Security Concerns">
+    <meta name="twitter:description" content="If you have an Intel-chipset based motherboard, there are great chances it is equipped with the Intel Management (Intel ME) unit. This is not new. And concerns regarding the privacy issue behind that little know feature were raised for several years. But suddenly, the blogosphere seems to have rediscovered">
+    <meta name="twitter:url" content="https://itsfoss.com/fact-intel-minix-case/">
+    <meta name="twitter:image" content="https://itsfoss.com/content/images/wordpress/2017/11/intel-processor.jpg">
+    <meta name="twitter:label1" content="Written by">
+    <meta name="twitter:data1" content="Sylvain Leroux">
+    <meta name="twitter:label2" content="Filed under">
+    <meta name="twitter:data2" content="">
+    <meta name="twitter:site" content="@itsfoss">
+    <meta property="og:image:width" content="800">
+    <meta property="og:image:height" content="450">
+    
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "publisher": {
+        "@type": "Organization",
+        "name": "It's FOSS",
+        "url": "https://itsfoss.com/",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "https://itsfoss.com/content/images/2026/01/itsfoss-logo.png"
+        }
+    },
+    "author": {
+        "@type": "Person",
+        "name": "Sylvain Leroux",
+        "image": {
+            "@type": "ImageObject",
+            "url": "https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s=512&d=mm&r=g",
+            "width": 512,
+            "height": 512
+        },
+        "url": "https://itsfoss.com/author/sylvain/",
+        "sameAs": [
+            "https://www.yesik.it/"
+        ]
+    },
+    "headline": "The Truth About the Intel's Hidden Minix OS and Security Concerns",
+    "url": "https://itsfoss.com/fact-intel-minix-case/",
+    "datePublished": "2017-11-10T23:39:44.000Z",
+    "dateModified": "2017-11-18T09:22:14.000Z",
+    "image": {
+        "@type": "ImageObject",
+        "url": "https://itsfoss.com/content/images/wordpress/2017/11/intel-processor.jpg",
+        "width": 800,
+        "height": 450
+    },
+    "description": "If you have an Intel-chipset based motherboard, there are great chances it is equipped with the Intel Management (Intel ME) unit. This is not new. And concerns regarding the privacy issue behind that little know feature were raised for several years. But suddenly, the blogosphere seems to have rediscovered the problem. And we can read many half-true or just plain wrong statements about this topic.\n\n\nSo let me try to clarify, as much as I can, some key points for you to make your own opinion:\n\n\n\n",
+    "mainEntityOfPage": "https://itsfoss.com/fact-intel-minix-case/"
+}
+    </script>
+
+    <meta name="generator" content="Ghost 6.79">
+    <link rel="alternate" type="application/rss+xml" title="It&#x27;s FOSS" href="https://itsfoss.com/rss/">
+    <script defer src="https://cdn.jsdelivr.net/ghost/portal@~2.72/umd/portal.min.js" data-i18n="true" data-ghost="https://itsfoss.com/" data-key="121ee4fb8f9bf181b8f07c52f6" data-api="https://itsfoss.com/ghost/api/content/" data-locale="en" crossorigin="anonymous"></script><style id="gh-members-styles">.gh-post-upgrade-cta-content,
+.gh-post-upgrade-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    text-align: center;
+    width: 100%;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.gh-post-upgrade-cta-content {
+    border-radius: 8px;
+    padding: 40px 4vw;
+}
+
+.gh-post-upgrade-cta h2 {
+    color: #ffffff;
+    font-size: 28px;
+    letter-spacing: -0.2px;
+    margin: 0;
+    padding: 0;
+}
+
+.gh-post-upgrade-cta p {
+    margin: 20px 0 0;
+    padding: 0;
+}
+
+.gh-post-upgrade-cta small {
+    font-size: 16px;
+    letter-spacing: -0.2px;
+}
+
+.gh-post-upgrade-cta a {
+    color: #ffffff;
+    cursor: pointer;
+    font-weight: 500;
+    box-shadow: none;
+    text-decoration: underline;
+}
+
+.gh-post-upgrade-cta a:hover {
+    color: #ffffff;
+    opacity: 0.8;
+    box-shadow: none;
+    text-decoration: underline;
+}
+
+.gh-post-upgrade-cta a.gh-btn {
+    display: block;
+    background: #ffffff;
+    text-decoration: none;
+    margin: 28px 0 0;
+    padding: 8px 18px;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.gh-post-upgrade-cta a.gh-btn:hover {
+    opacity: 0.92;
+}</style><script async src="https://js.stripe.com/v3/"></script>
+    <script defer src="https://cdn.jsdelivr.net/ghost/sodo-search@~1.9/umd/sodo-search.min.js" data-key="121ee4fb8f9bf181b8f07c52f6" data-styles="https://cdn.jsdelivr.net/ghost/sodo-search@~1.9/umd/main.css" data-sodo-search="https://itsfoss.com/" data-locale="en" crossorigin="anonymous"></script>
+    
+    <link href="https://itsfoss.com/webmentions/receive/" rel="webmention">
+    <script defer src="/public/cards.min.js?v=mLGdiz8Ij-Hk3ydN"></script>
+    <link rel="stylesheet" type="text/css" href="/public/cards.min.css?v=WwnU9jw5ancNC8Gc">
+    <script defer src="/public/member-attribution.min.js?v=AKG4hWena9j3yX3I"></script>
+    <script defer src="/public/ghost-stats.min.js?v=GjA0fyDfVPF71jEZ" data-stringify-payload="false" data-datasource="analytics_events" data-storage="localStorage" data-host="https://itsfoss.com/.ghost/analytics/api/v1/page_hit"  tb_site_uuid="bdb5558b-8c1b-4c79-87bc-648c85a978f4" tb_post_uuid="def7d25e-91b6-42c4-98bb-aecdf509ab67" tb_post_type="post" tb_member_uuid="undefined" tb_member_status="undefined" tb_gift_link=""></script><style>:root {--ghost-accent-color:#0a8a81;}</style>
+    <style>
+body {
+--global-max-width: 1400px;
+--global-content-width: 70rem;
+}
+</style>
+
+<style>
+
+@media only screen and (max-width: 600px) {
+.hide-mobile
+{display:none;}
+}
+
+</style>
+
+<style>
+/* Custom Change - Highlights feed layout for monthly highlights section */
+.highlights-feed {
+  display: grid;
+  grid-gap: 1.5em;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .highlights-feed {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .highlights-feed {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+</style>
+
+<!-- Contextly Related Posts -->
+<script>
+!function(w,d,id,ns,s){var c=w[ns]=w[ns]||{};if(c.ready||(c.q=[],c.ready=function(){c.q.push(arguments)}),!d.getElementById(id)){var e=d.createElement(s);e.id=id,e.src="https://assets.context.ly/kit/6.latest/loader.js";var h=d.getElementsByTagName(s)[0];h.parentNode.insertBefore(e,h)}}(window,document,"ctx-loader","Contextly","script");
+</script>
+
+<!-- Open Links in New Tab -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+var links = document.querySelectorAll('a');
+links.forEach(function(link) {
+if (link.hostname != window.location.hostname) {
+link.target = '_blank';
+}
+});
+});
+</script>
+
+<!-- Custom change for github stats CLS shift avoidance -->
+<style>.repo-stats[data-repo],.repo-stats[data-gnome-ext],.repo-stats[data-flathub-repo]{min-height:118px;display:block;margin:1.5em 0}</style>
+
+<!-- Custom change for Traks analytics -->
+<script>window.traks=window.traks||function(){(window.traks.q=window.traks.q||[]).push(arguments)}</script><script defer data-site="pb_live_bxou6tt9zas2auiuww03dhvr" src="https://analytics-collect.itsfoss.com/t.js"></script>
+
+<!-- Custom change for support appeal box -->
+<style>
+  #itsfoss-support-cta { border-radius:12px; border:1px solid #e5e5e0; background:#fafaf7; padding:24px; }
+  #itsfoss-support-cta .ifcta-card { background:#ffffff; border:1px solid #e5e5e0; border-radius:12px; padding:16px; }
+  #itsfoss-support-cta .ifcta-featured { border:2px solid #185fa5; position:relative; }
+  #itsfoss-support-cta .ifcta-title { font-weight:600; margin:0 0 2px; color:#1a1a1a; }
+  #itsfoss-support-cta .ifcta-body { font-size:12px; color:#5f5e5a; margin:0 0 12px; line-height:1.6; }
+  #itsfoss-support-cta .ifcta-btn { display:block; text-align:center; font-size:13px; font-weight:600; padding:8px 0; border:1px solid #1a1a1a; border-radius:8px; color:#1a1a1a; text-decoration:none; }
+  #itsfoss-support-cta .ifcta-btn-accent { display:block; text-align:center; font-size:13px; font-weight:600; padding:8px 0; border:1px solid #185fa5; border-radius:8px; color:#185fa5; text-decoration:none; }
+  #itsfoss-support-cta .ifcta-badge { position:absolute; top:-10px; left:12px; background:#e6f1fb; color:#0c447c; font-size:11px; padding:2px 10px; border-radius:8px; }
+
+  @media (prefers-color-scheme: dark) {
+    #itsfoss-support-cta { background: #1f1f1d; border-color: #3a3a37; }
+    #itsfoss-support-cta .ifcta-card { background: #29292d; border-color: #3a3a37; }
+    #itsfoss-support-cta .ifcta-title { color: #f0efe9; }
+    #itsfoss-support-cta .ifcta-body { color: #b4b2a9; }
+    #itsfoss-support-cta .ifcta-btn, #itsfoss-support-cta .ifcta-btn-accent { border-color: #f0efe9; color: #f0efe9; }
+    #itsfoss-support-cta .ifcta-badge { background: #0c447c; color: #b5d4f4; }
+  }
+</style>
+
+<!-- Flex Offers verification -->
+<meta name="fo-verify" content="90fb0678-52f4-4bd4-981f-1eaa7310f6c0" />
+  </head>
+  <body class="post-template tag-hash-import-2022-12-26-08-27 " data-hero-image="">
+    <div class="progress-bar"></div>
+
+      <header class="header js-header" data-header="sticky">
+  <div class="container wrapper flex is-rel header__inner">
+<a class="header__brand" href="https://itsfoss.com">        <picture class="">
+  <source 
+    srcset="/content/images/size/w300/format/webp/2026/01/itsfoss-logo.png 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="header__logo"
+    data-srcset="/content/images/size/w300/2026/01/itsfoss-logo.png 300w,"
+    srcset="/content/images/size/w30/2026/01/itsfoss-logo.png"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/01/itsfoss-logo.png"
+    src="/content/images/size/w30/2026/01/itsfoss-logo.png"
+    alt="It&#x27;s FOSS"
+    loading="eager"
+  >
+</picture></a>
+    <nav class="header__menu items-center">
+      <ul class="nav">
+    <li class="nav-black-friday-deals" 
+      data-label="💸 Black Friday Deals" data-length="21">
+      <a href="https://itsfoss.com/news/black-friday-linux-2026/">
+        <span>💸 Black Friday Deals</span>
+      </a>
+    </li>
+    <li class="nav-newsletter" 
+      data-label="📬 Newsletter" data-length="13">
+      <a href="https://itsfoss.com/newsletter/">
+        <span>📬 Newsletter</span>
+      </a>
+    </li>
+    <li class="nav-events" 
+      data-label="🎫 Events" data-length="9">
+      <a href="https://itsfoss.com/events/">
+        <span>🎫 Events</span>
+      </a>
+    </li>
+    <li class="nav-quizzes-puzzles" 
+      data-label="🧩 Quizzes &amp; Puzzles" data-length="20">
+      <a href="https://itsfoss.com/quiz/">
+        <span>🧩 Quizzes &amp; Puzzles</span>
+      </a>
+    </li>
+    <li class="nav-support-us" 
+      data-label="❤️ Support Us" data-length="13">
+      <a href="https://ko-fi.com/itsfoss">
+        <span>❤️ Support Us</span>
+      </a>
+    </li>
+    <li class="nav-more" 
+      data-label="More" data-length="4">
+      <a href="#" onclick="this.parentNode.classList.toggle('is-active')">
+        <span>More</span>
+      </a>
+    </li>
+    <li class="nav-resources is-subitem" 
+      data-label="- 🎒 Resources" data-length="14">
+      <a href="https://itsfoss.com/resources/">
+        <span>- 🎒 Resources</span>
+      </a>
+    </li>
+    <li class="nav-youtube is-subitem" 
+      data-label="- ▶️ YouTube" data-length="12">
+      <a href="https://www.youtube.com/@itsfoss">
+        <span>- ▶️ YouTube</span>
+      </a>
+    </li>
+    <li class="nav-community is-subitem" 
+      data-label="- 🏘️ Community" data-length="15">
+      <a href="https://itsfoss.community/">
+        <span>- 🏘️ Community</span>
+      </a>
+    </li>
+    <li class="nav-about" 
+      data-label="📖 About" data-length="8">
+      <a href="https://itsfoss.com/about/">
+        <span>📖 About</span>
+      </a>
+    </li>
+    <li class="nav-contact-us is-subitem" 
+      data-label="- Contact Us" data-length="12">
+      <a href="https://itsfoss.com/contact-us/">
+        <span>- Contact Us</span>
+      </a>
+    </li>
+    <li class="nav-policies is-subitem" 
+      data-label="- Policies" data-length="10">
+      <a href="https://itsfoss.com/policies/">
+        <span>- Policies</span>
+      </a>
+    </li>
+    <li class="nav-members" 
+      data-label="👤 Members" data-length="10">
+      <a href="#" onclick="this.parentNode.classList.toggle('is-active')">
+        <span>👤 Members</span>
+      </a>
+    </li>
+    <li class="nav-get-plus-membership is-subitem" 
+      data-label="- Get Plus Membership" data-length="21">
+      <a href="https://itsfoss.com/membership/">
+        <span>- Get Plus Membership</span>
+      </a>
+    </li>
+    <li class="nav-free-ebooks-for-members is-subitem" 
+      data-label="- Free eBooks for Members" data-length="25">
+      <a href="https://itsfoss.com/plus-member-resources/">
+        <span>- Free eBooks for Members</span>
+      </a>
+    </li>
+</ul>
+
+        <div class="header__menu--sub items-center">
+          <button class="header__menu--more is-mainitem" aria-label="Menu"><i class="icon icon-dots">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-dots" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+  <circle cx="5" cy="12" r="1"></circle>
+  <circle cx="12" cy="12" r="1"></circle>
+  <circle cx="19" cy="12" r="1"></circle>
+</svg>
+</i></button>
+          <ul class="nav secondary submenu">
+    <li class="nav-about" 
+      data-label="About" data-length="5">
+      <a href="https://itsfoss.com/about/">
+        <span>About</span>
+      </a>
+    </li>
+    <li class="nav-privacy-policy" 
+      data-label="Privacy Policy" data-length="14">
+      <a href="https://itsfoss.com/privacy-policy/">
+        <span>Privacy Policy</span>
+      </a>
+    </li>
+    <li class="nav-linux-courses" 
+      data-label="Linux Courses" data-length="13">
+      <a href="https://linuxhandbook.com/">
+        <span>Linux Courses</span>
+      </a>
+    </li>
+</ul>
+        </div>
+    </nav>
+
+    <span class="header--spacer"></span>
+
+    <button class="btn-toggle header-search__toggle" data-ghost-search title="Search" aria-label="Search">
+      <i class="icon icon-search">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+</i>    </button>
+
+        <a href="/membership/" class="btn signin-link btn--brand radius" data-portal="signin">Log in</a>
+      
+
+    <div class="member-menu js-member-menu">
+      <a href="/signup/" data-portal="signup" class="signup-link">
+        <i class="icon icon-arrow-up-right icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-arrow-up-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <line x1="17" y1="7" x2="7" y2="17" />
+  <polyline points="8 7 17 7 17 16" />
+</svg>
+
+
+
+</i>Sign up
+      </a>
+
+      <a href="/signin/" data-portal="signin" class="signin-link">
+        <i class="icon icon-login icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-log-in">
+  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+  <polyline points="10 17 15 12 10 7"></polyline>
+  <line x1="15" y1="12" x2="3" y2="12"></line>
+</svg>
+</i>Sign in
+      </a>
+</div>
+    <button class="btn-toggle menu__toggle js-menu-open"
+      type="button" title="Menu" aria-label="Menu">
+        <span></span>
+        <span></span>
+    </button>
+  </div>
+</header>
+
+
+      <div class="menu js-menu">
+  <div class="menu__header flex content-end">
+    <button class="btn-toggle menu__toggle is-active js-menu-close"
+      type="button" title="Menu" aria-label="Menu">
+        <span></span>
+        <span></span>
+    </button>
+  </div>
+
+  <nav class="menu__navigation">
+    <ul class="nav">
+    <li class="nav-black-friday-deals" 
+      data-label="💸 Black Friday Deals" data-length="21">
+      <a href="https://itsfoss.com/news/black-friday-linux-2026/">
+        <span>💸 Black Friday Deals</span>
+      </a>
+    </li>
+    <li class="nav-newsletter" 
+      data-label="📬 Newsletter" data-length="13">
+      <a href="https://itsfoss.com/newsletter/">
+        <span>📬 Newsletter</span>
+      </a>
+    </li>
+    <li class="nav-events" 
+      data-label="🎫 Events" data-length="9">
+      <a href="https://itsfoss.com/events/">
+        <span>🎫 Events</span>
+      </a>
+    </li>
+    <li class="nav-quizzes-puzzles" 
+      data-label="🧩 Quizzes &amp; Puzzles" data-length="20">
+      <a href="https://itsfoss.com/quiz/">
+        <span>🧩 Quizzes &amp; Puzzles</span>
+      </a>
+    </li>
+    <li class="nav-support-us" 
+      data-label="❤️ Support Us" data-length="13">
+      <a href="https://ko-fi.com/itsfoss">
+        <span>❤️ Support Us</span>
+      </a>
+    </li>
+    <li class="nav-more" 
+      data-label="More" data-length="4">
+      <a href="#" onclick="this.parentNode.classList.toggle('is-active')">
+        <span>More</span>
+      </a>
+    </li>
+    <li class="nav-resources is-subitem" 
+      data-label="- 🎒 Resources" data-length="14">
+      <a href="https://itsfoss.com/resources/">
+        <span>- 🎒 Resources</span>
+      </a>
+    </li>
+    <li class="nav-youtube is-subitem" 
+      data-label="- ▶️ YouTube" data-length="12">
+      <a href="https://www.youtube.com/@itsfoss">
+        <span>- ▶️ YouTube</span>
+      </a>
+    </li>
+    <li class="nav-community is-subitem" 
+      data-label="- 🏘️ Community" data-length="15">
+      <a href="https://itsfoss.community/">
+        <span>- 🏘️ Community</span>
+      </a>
+    </li>
+    <li class="nav-about" 
+      data-label="📖 About" data-length="8">
+      <a href="https://itsfoss.com/about/">
+        <span>📖 About</span>
+      </a>
+    </li>
+    <li class="nav-contact-us is-subitem" 
+      data-label="- Contact Us" data-length="12">
+      <a href="https://itsfoss.com/contact-us/">
+        <span>- Contact Us</span>
+      </a>
+    </li>
+    <li class="nav-policies is-subitem" 
+      data-label="- Policies" data-length="10">
+      <a href="https://itsfoss.com/policies/">
+        <span>- Policies</span>
+      </a>
+    </li>
+    <li class="nav-members" 
+      data-label="👤 Members" data-length="10">
+      <a href="#" onclick="this.parentNode.classList.toggle('is-active')">
+        <span>👤 Members</span>
+      </a>
+    </li>
+    <li class="nav-get-plus-membership is-subitem" 
+      data-label="- Get Plus Membership" data-length="21">
+      <a href="https://itsfoss.com/membership/">
+        <span>- Get Plus Membership</span>
+      </a>
+    </li>
+    <li class="nav-free-ebooks-for-members is-subitem" 
+      data-label="- Free eBooks for Members" data-length="25">
+      <a href="https://itsfoss.com/plus-member-resources/">
+        <span>- Free eBooks for Members</span>
+      </a>
+    </li>
+</ul>
+
+      <ul class="nav secondary submenu">
+    <li class="nav-about" 
+      data-label="About" data-length="5">
+      <a href="https://itsfoss.com/about/">
+        <span>About</span>
+      </a>
+    </li>
+    <li class="nav-privacy-policy" 
+      data-label="Privacy Policy" data-length="14">
+      <a href="https://itsfoss.com/privacy-policy/">
+        <span>Privacy Policy</span>
+      </a>
+    </li>
+    <li class="nav-linux-courses" 
+      data-label="Linux Courses" data-length="13">
+      <a href="https://linuxhandbook.com/">
+        <span>Linux Courses</span>
+      </a>
+    </li>
+</ul>
+  </nav>
+
+  <div class="menu__actions flex w-100">
+        <a href="/signin/" data-portal="signin" class="btn signin-link btn--bordered radius m-r">
+          Log in
+        </a>
+        <a href="/signup/" data-portal="signup" class="btn signup-link btn--brand radius">
+          Subscribe
+        </a>
+  </div>
+
+  <template data-toggle-template>
+    <button class="submenu-toggle" onclick="this.parentNode.classList.toggle('is-active')" title="Menu toggle" aria-label="Menu toggle">
+      <i class="icon icon-chevron-down">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-chevron-down" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+   <polyline points="6 9 12 15 18 9"></polyline>
+</svg>
+</i>    </button>
+  </template>
+
+</div>
+
+    <main class="main">
+      
+
+  <div class="container wrapper">
+  
+      <div class="post-hero is-post" 
+    data-feature-image="true" data-image-style="hidden">
+    
+    <div class="post-hero__content flex flex-col">
+      <h1 class="post-hero__title">The Truth About the Intel&#x27;s Hidden Minix OS and Security Concerns</h1>
+    
+
+        <div class="resource-rating">
+          <i class="icon icon-star icon--sm filled">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-star" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" />
+</svg>
+
+
+
+</i>          <i class="icon icon-star icon--sm filled">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-star" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" />
+</svg>
+
+
+
+</i>          <i class="icon icon-star icon--sm filled">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-star" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" />
+</svg>
+
+
+
+</i>          <i class="icon icon-star icon--sm filled">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-star" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" />
+</svg>
+
+
+
+</i>          <i class="icon icon-star icon--sm filled">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-star" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" />
+</svg>
+
+
+
+</i>        </div>
+
+        <div class="post-info text-acc m-t"> 
+  <ul class="post-info__avatars">
+      <li class="author-avatar has-image">
+        <a href="/author/sylvain/" title="Sylvain Leroux" aria-label="Sylvain Leroux">
+            <picture class="">
+  <source 
+    data-srcset="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 30w,https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 100w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload"
+    data-srcset="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 30w,https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 100w,"
+    srcset="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g"
+    data-sizes="auto"
+    
+    data-src="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g"
+    src="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g"
+    alt="Sylvain Leroux"
+    
+  >
+</picture>        </a>
+      </li>
+  </ul>
+  <div class="post-info__detail">
+    <span class="post-info__author"><a href="/author/sylvain/">Sylvain Leroux</a></span>
+    <div class="post-info__dr">
+        <time datetime="2017-11-18">18 Nov 2017</time>
+      <span class="post-info__readtime">8 min read</span>
+      <a class="post-info__readtime" href="/fact-intel-minix-case/#comments">
+        <div id="fastcomments-widget-comment-count-63a95b043f0e45a074ffb92b"></div>
+        <script>
+            FastCommentsCommentCount(document.getElementById('fastcomments-widget-comment-count-63a95b043f0e45a074ffb92b'), {
+                tenantId: 'zzbYFZ39cH4',
+                urlId: 'https://itsfoss.com/fact-intel-minix-case/'
+            });
+        </script>
+      </a>
+    </div>
+  </div>
+</div>
+    </div>
+
+
+  </div>
+
+    <div class="row m-b-lg">
+      <div class="col-xs-12 col-lg-8">
+        <article class="post tag-hash-import-2022-12-26-08-27 content post-access-public no-overflow">
+
+            <!-- code from Primis/Freestar - Itsfoss.com  -->
+            <div id="FreeStarVideoAdContainer">
+            <div id="freestar-video-parent">
+            <div id="freestar-video-child"></div>
+            </div>
+            </div>
+            <!-- code from Primis/Freestar -->
+
+          
+          <!--kg-card-begin: html--><p>If you have an Intel-chipset based motherboard, there are great chances it is equipped with the Intel Management (Intel ME) unit. This is not new. And concerns regarding the privacy issue behind that little know feature were raised for several years. But suddenly, the blogosphere seems to have <a href="https://www.zdnet.com/article/minix-intels-hidden-in-chip-operating-system/?ref=itsfoss.com" target="_blank" rel="noopener" data-lasso-id="9985">rediscovered the problem</a>. And we can read many half-true or just plain wrong statements about this topic.</p>
+<p>So let me try to clarify, as much as I can, some key points for you to make your own opinion:</p>
+<h2 id="_what_is_intel_me">What is Intel ME?</h2>
+<p><img decoding="async" loading="lazy" class="aligncenter size-large wp-image-25538" src="https://itsfoss.com/content/images/wordpress/2017/11/intel-processor-800x450.jpg" alt="Intel Processors" width="800" height="450" srcset="https://itsfoss.com/content/images/wordpress/2017/11/intel-processor.jpg 800w, https://itsfoss.com/content/images/wordpress/2017/11/intel-processor-300x169.jpg 300w, https://itsfoss.com/content/images/wordpress/2017/11/intel-processor-768x432.jpg 768w" sizes="(max-width: 800px) 100vw, 800px" /></p>
+<p>First, let’s give a definition straight from <a href="https://www.intel.com/content/www/us/en/support/articles/000005974/software/chipset-software.html?ref=itsfoss.com" data-lasso-id="9986">Intel’s website</a>:</p>
+<blockquote><p>Built into many Intel® Chipset–based platforms is a small, low-power computer subsystem called the Intel® Management Engine (Intel® ME). The Intel® ME performs various tasks while the system is in sleep, during the boot process, and when your system is running.</p></blockquote>
+<p>Simply said, that means Intel ME adds another processor on the motherboard to manage the other sub-systems. As a matter of fact, it is more than just a microprocessor: it’s a microcontroller with its own processor, memory, and I/O. Really just like if it was a small computer inside your computer.</p>
+<p>That supplemental unit is part of the chipset and is NOT on the main CPU <a href="https://en.wikipedia.org/wiki/Die_%28integrated_circuit%29?ref=itsfoss.com" data-lasso-id="9987">die</a>. Being independent, that means Intel ME is not affected by the various sleep state of the main CPU and will remain active even when you put your computer in sleep mode or when you shut it down.</p>
+<p>As far as I can tell Intel ME is present starting with the GM45 chipset—that brings us back to the year 2008 or so. In its initial implementation, Intel ME was on a separate chip that could be physically removed. Unfortunately, modern chipsets include Intel ME as part of the <a href="https://en.wikipedia.org/wiki/Northbridge_%28computing%29?ref=itsfoss.com" data-lasso-id="9988">northbridge</a> which is essential for your computer to work. Officially, there is no way to switch off Intel ME, even if some exploit seems to have successfully been used to disable it.</p>
+<h2 id="_i_read_it_runs_on_ring_3_what_does_that_mean">I read it runs on &#8220;ring -3&#8221; what does that mean?</h2>
+<p>Saying Intel ME as running in &#8220;ring -3&#8221; leads to some confusion. The <a href="https://en.wikipedia.org/wiki/Protection_ring?ref=itsfoss.com" data-lasso-id="9989">protection rings</a> are the various protection mechanisms implemented by a processor allowing, for example, the kernel to use certain processor instructions whereas applications running on top of it cannot do it. The key point is software running in a &#8220;ring&#8221; has total control over software running on a higher level ring. Something that can be used for monitoring, protection or to present an idealized or virtualized execution environment to software running in higher level rings.</p>
+<p>Typically, on x86, applications run in ring 1, the kernel run in ring 0 and an eventual hypervisor on ring -1. &#8220;ring -2&#8221; is sometimes used for the processor microcode. And &#8220;ring -3&#8221; is used in several papers to talk about Intel ME as a way to explain it has even higher control than everything running on the main CPU. But &#8220;ring -3&#8221; is certainly not a working model of your processor. And let me repeat once again: Intel ME is not even on the CPU die.</p>
+<p>I encourage you to take a look especially at the first pages of that <a href="https://schd.ws/hosted_files/osseu17/84/Replace%20UEFI%20with%20Linux.pdf?ref=itsfoss.com" target="_blank" rel="noopener" data-lasso-id="9990">Google/Two Sigma/Cisco/Splitted-Desktop Systems report</a> for an overview of the several layers of execution of a typical Intel-based computer.</p>
+<h2 id="_what_is_the_problem_with_intel_me">What is the problem with Intel ME?</h2>
+<p>By design, Intel ME has access to the other sub-systems of the motherboard. Including the RAM, network devices, and cryptographic engine. And that as long as the motherboard is powered. In addition, it can directly access the network interface using a dedicated link for out-of-band communication, thus even if you monitor traffic with a tool like Wireshark or tcpdump you might not necessarily see the data packet sent by Intel ME.</p>
+<p><img decoding="async" class="aligncenter" src="https://itsfoss.com/content/images/wordpress/2017/11/intel-me-overview-igor-skochinsky.jpg" alt="Intel ME architectural overview" width="from a presentation by Igor Skochinsky for REcon 2014" /></p>
+<p>Intel claims that ME is needed to get the best of your Intel Chipset. Most useful, it can be used especially in a corporate environment for some remote administration and maintenance tasks. But, no one outside Intel knows exactly what it CAN do. Being close sourced that leads to legitimate questions about the capabilities of that system and the way it can be used or abused.</p>
+<p>For example, Intel ME has the <em>potential</em> for reading any byte in RAM in search for some keyword or to send those data through the NIC. In addition, since Intel ME can communicate with the operating system—and potentially applications— running on the main CPU, we could <em>imagine</em> scenarios where Intel ME would be (ab)used by a malicious software to bypass OS level security policies.</p>
+<p>Is this science fiction? Well, I’m not personally aware of data leakage or other exploit having used Intel ME as their primary attack vector. But quoting Igor Skochinsky can give you some ideal of what such system can be used for:</p>
+<blockquote><p>The Intel ME has a few specific functions, and although most of these could be seen as the best tool you could give the IT guy in charge of deploying thousands of workstations in a corporate environment, there are some tools that would be very interesting avenues for an exploit. These functions include Active Managment Technology, with the ability for remote administration, provisioning, and repair, as well as functioning as a KVM. The System Defense function is the lowest-level firewall available on an Intel machine. IDE Redirection and Serial-Over-LAN allows a computer to boot over a remote drive or fix an infected OS, and the Identity Protection has an embedded one-time password for two-factor authentication. There are also functions for an ‘anti-theft’ function that disables a PC if it fails to check in to a server at some predetermined interval or if a ‘poison pill’ was delivered through the network. This anti-theft function can kill a computer, or notify the disk encryption to erase a drive’s encryption keys.</p></blockquote>
+<p>I let you take a look at Igor Skochinsky presentation for the REcon 2014 conference to have a first-hand overview of the capabilities of Intel ME:</p>
+<ul>
+<li><a href="https://www.slideshare.net/codeblue_jp/igor-skochinsky-enpub?ref=itsfoss.com" data-lasso-id="9991">slides</a></li>
+<li><a href="https://www.youtube.com/watch?v=4kCICUPc9_8&ref=itsfoss.com" data-lasso-id="9992">video</a></li>
+</ul>
+<p>As a side note, to give you an idea of the risks take a look at the <a href="https://securitytracker.com/id/1038385?ref=itsfoss.com" data-lasso-id="9993">CVE-2017-5689</a> published in May 2017 concerning a possible privilege escalation for local and remote users using the HTTP server running on Intel ME when Intel AMT is enabled.</p>
+<p>But don’t panic immediately because for most personal computers, this is not a concern because they do not use AMT. But that gives an idea of the possible attacks targeting Intel ME and the software running in there.</p>
+<h2 id="_what_we_know_about_intel_me_how_is_it_related_to_minix">What do we know about Intel ME? How is it related to Minix?</h2>
+<p>Intel ME and the software running on top of it are close sourced, and people having access to the related information are bound by a non-disclosure agreement. But thanks to independent researchers we still have some information about it.</p>
+<p>Intel ME shares the flash memory with your BIOS to store its firmware. But unfortunately, a large part of the code is not accessible by a simple dump of the flash because it relies on functions stored in the inaccessible ROM part of the ME microcontroller. In addition, it appears the parts of the code that are accessible are compressed using non-disclosed Huffman compression tables. This is not cryptography, its compression— obfuscation some might say. Anyway, it does <em>not</em> help in reverse engineering Intel ME.</p>
+<p>Up to its version 10, Intel ME was based on <a href="https://en.wikipedia.org/wiki/ARC_%28processor%29?ref=itsfoss.com" data-lasso-id="9994">ARC</a> or <a href="https://en.wikipedia.org/wiki/SPARC?ref=itsfoss.com" data-lasso-id="9995">SPARC</a> processors. But Intel ME 11 is x86 based. In April, <a href="http://blog.ptsecurity.com/2017/04/intel-me-way-of-static-analysis.html?ref=itsfoss.com" data-lasso-id="9996">a team at Positive Technologies tried to analyze the tools that Intel provides to OEMs/vendor as well as some ROM bypass code</a>. But due to Huffman compression, they weren’t able to go very far.</p>
+<p>However, they were able to do was to analyze TXE, the Trusted Execution Engine, a system similar to Intel ME, but available on the Intel Atom platforms. The nice thing about TXE is the firmware is <em>not</em> Huffman encoded. And there they found a funny thing. I prefer quoting the corresponding paragraph <em>in extenso</em> here:</p>
+<blockquote><p>In addition, when we looked inside the decompressed vfs module, we encountered the strings “FS: bogus child for forking” and “FS: forking on top of in-use child,” which clearly originate from Minix3 code. It would seem that ME 11 is based on the MINIX 3 OS developed by Andrew Tanenbaum :)</p></blockquote>
+<p>Let make things clear: TXE contains code &#8220;borrowed&#8221; from Minix. That’s sure. Other hints suggest it <em>probably</em> runs a complete Minix implementations. Finally, despite no evidence, we can <em>assume</em> without too many risks that ME 11 would be based on Minix too.</p>
+<p>Until recently Minix was certainly not a well known OS name. But a couple of catchy titles changed that recently. That and a recent open letter by Andrew Tannenbaum, the author of Minix, are probably at the root of the current hype around Intel ME.</p>
+<h2>Andrew Tanenbaum?</h2>
+<p>If you don’t know him, <a href="https://en.wikipedia.org/wiki/Andrew_S._Tanenbaum?ref=itsfoss.com" target="_blank" rel="noopener" data-lasso-id="9997">Andrew S. Tanenbaum</a> is a computer scientist and professor emeritus at the Vrije Universiteit Amsterdam in the Netherlands. Generations of students, including me, have learned computer sciences through Andrew Tanenbaum books, work, and publications.</p>
+<p>For educational purposes, he started development of the Unix-inspired Minix operating system in the late 80s. And was famous for its controversy on Usenet with a then young guy named Linus Torvalds about the virtues of monolithic versus micro-kernels.</p>
+<p>For what interests us today, Andrew Tanenbaum has declared not having any feedback from Intel about the usage they have made of Minix. But <a href="http://www.cs.vu.nl/%7East/intel/?ref=itsfoss.com" data-lasso-id="9998">in an open letter to Intel</a>, he explains he was contacted a few years ago by Intel engineers asking many technical questions about Minix and even requesting code change to being able to selectively remove part of the system in order to reduce its footprint.</p>
+<p>According to Tannenbaum, Intel never explained the reason for their interest in Minix. <em>&#8220;After that initial burst of activity, there was radio silence for a couple of years&#8221;</em>, that is up until today.</p>
+<p>In a final note, Tannenbaum explains its position:</p>
+<blockquote><p>For the record, I would like to state that when Intel contacted me, they didn’t say what they were working on. Companies rarely talk about future products without NDAs. I figured it was a new Ethernet chip or graphics chip or something like that. If I had suspected they might be building a spy engine, I certainly wouldn’t have cooperated […​]</p></blockquote>
+<p>Worth mentioning if we can question the moral behavior of Intel, both regarding the way they approached Tannenbaum and Minix and in the aim pursued with Intel ME, strictly speaking, they acted perfectly in accordance with the terms of the Berkeley license accompanying the Minix project.</p>
+<h2>More information on ME?</h2>
+<p>If you&#8217;re looking for more technical information about Intel ME and the current state of the community knowledge of that technology, I encourage you to take a look at the <a href="https://www.troopers.de/downloads/troopers17/TR17_ME11_Static.pdf?ref=itsfoss.com" target="_blank" rel="noopener" data-lasso-id="9999">Positive Technology presentation</a> published for the TROOPERS17 IT-Security conference. While not easily understandable by everyone, this is certainly a reference to judge the validity of information read elsewhere.</p>
+<h2 id="_and_what_about_using_amd">And what about using AMD?</h2>
+<p>I’m not familiar with AMD technologies. So if you have more insight, let us know using the comment section. But from what I can tell, the AMD Accelerated Processing Unit (APU) line of microprocessors have a similar feature where they embed an extra ARM-based microcontroller, but this time directly on the CPU die. Amazingly enough, that technology is advertised as &#8220;TrustZone&#8221; by AMD. But like for its Intel counterpart, no one really know what it does. And no one has access to the source to analyze the exploit surface it adds to your computer.</p>
+<h2 id="_so_what_to_think">So what to think?</h2>
+<p>It is very easy to become paranoid about those subjects. For example, what proves the firmware running on your Ethernet or Wireless NIC don’t spy at you to transmit data through some hidden channel?</p>
+<p>What makes Intel ME more a concern is because it works at a different scale, being literally a small independent computer looking at everything happening on the host computer. Personally, I fell concerned by Intel ME since it’s initial announcement. But that didn’t prevent me from running Intel-based computers. Certainly, I would prefer if Intel made the choice to open-source the Monitoring Engine and the associated software. Or if they provided a way to physically disable it. But that’s an opinion that only regards me. You certainly have your own ideas about that.</p>
+<p>Finally, I said above, my goal in writing that article was to give you as much as possible verifiable information so <em>you</em> can make <em>your own</em> opinion…</p>
+<!--kg-card-end: html-->
+          
+            
+        </article>
+
+              <div class="post-tags content-width">
+    </div>
+          
+            <div class="social-share content-width m-b-lg">
+  <a class="social-share__item twitter js-share" target="_blank"
+      href="https://twitter.com/share?text=The%20Truth%20About%20the%20Intel's%20Hidden%20Minix%20OS%20and%20Security%20Concerns&amp;url=https://itsfoss.com/fact-intel-minix-case/"
+      title="Share on X" aria-label="Share on X">
+    <i class="icon icon-twitter-x icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-x" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+  <path d="M4 4l11.733 16h4.267l-11.733 -16z"></path>
+  <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"></path>
+</svg>
+</i>    <span>Share</span>
+  </a>  
+  <a class="social-share__item bluesky js-share" target="_blank"
+      href="https://bsky.app/intent/compose?text=The%20Truth%20About%20the%20Intel's%20Hidden%20Minix%20OS%20and%20Security%20Concerns%20https://itsfoss.com/fact-intel-minix-case/"
+      title="Share on Bluesky" aria-label="Share on Bluesky">
+    <i class="icon icon-bluesky icon--sm">
+  <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bluesky"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6.335 5.144c-1.654 -1.199 -4.335 -2.127 -4.335 .826c0 .59 .35 4.953 .556 5.661c.713 2.463 3.13 2.75 5.444 2.369c-4.045 .665 -4.889 3.208 -2.667 5.41c1.03 1.018 1.913 1.59 2.667 1.59c2 0 3.134 -2.769 3.5 -3.5c.333 -.667 .5 -1.167 .5 -1.5c0 .333 .167 .833 .5 1.5c.366 .731 1.5 3.5 3.5 3.5c.754 0 1.637 -.571 2.667 -1.59c2.222 -2.203 1.378 -4.746 -2.667 -5.41c2.314 .38 4.73 .094 5.444 -2.369c.206 -.708 .556 -5.072 .556 -5.661c0 -2.953 -2.68 -2.025 -4.335 -.826c-2.293 1.662 -4.76 5.048 -5.665 6.856c-.905 -1.808 -3.372 -5.194 -5.665 -6.856z" /></svg>
+</i>    <span>Share</span>
+  </a>
+  <a class="social-share__item facebook js-share" target="_blank"
+      href="https://www.facebook.com/sharer.php?u=https://itsfoss.com/fact-intel-minix-case/"
+      title="Share on Facebook" aria-label="Share on Facebook">
+    <i class="icon icon-facebook icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-facebook" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M7 10v4h3v7h4v-7h3l1 -4h-4v-2a1 1 0 0 1 1 -1h3v-4h-3a5 5 0 0 0 -5 5v2h-3" />
+</svg>
+
+
+
+</i>    <span>Share</span>
+  </a>
+  <a class="social-share__item linkedin js-share" target="_blank"
+      href="https://www.linkedin.com/shareArticle?mini=true&url=https://itsfoss.com/fact-intel-minix-case/&title=The%20Truth%20About%20the%20Intel's%20Hidden%20Minix%20OS%20and%20Security%20Concerns&summary=The%20Truth%20About%20the%20Intel's%20Hidden%20Minix%20OS%20and%20Security%20Concerns"
+      title="Share on Linkedin" aria-label="Share on Linkedin">
+    <i class="icon icon-linkedin icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-linkedin">
+  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+  <rect x="2" y="9" width="4" height="12"></rect>
+  <circle cx="4" cy="4" r="2"></circle>
+</svg>
+</i>    <span>Share</span>
+  </a>
+  <a class="social-share__item mail"
+      href="mailto:?subject=The%20Truth%20About%20the%20Intel's%20Hidden%20Minix%20OS%20and%20Security%20Concerns&body=https://itsfoss.com/fact-intel-minix-case/&nbsp;The%20Truth%20About%20the%20Intel's%20Hidden%20Minix%20OS%20and%20Security%20Concerns"
+      title="Share by email" aria-label="Share by email">
+    <i class="icon icon-mail icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-mail" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <rect x="3" y="5" width="18" height="14" rx="2" />
+  <polyline points="3 7 12 13 21 7" />
+</svg>
+</i>    <span>Email</span>
+  </a>
+  <a class="social-share__item linkedin" target="_blank"
+      href="https://itsfoss.com/update-feedback/"
+      title="Feedback" aria-label="Feedback">
+    <i class="icon icon-info icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-info-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <circle cx="12" cy="12" r="9" />
+  <line x1="12" y1="8" x2="12.01" y2="8" />
+  <polyline points="11 12 12 12 12 16 13 16" />
+</svg>
+</i>    <span>Feedback</span>
+  </a>
+</div>
+
+	<div class="content-width author-info">
+          <span class="section-title text-10 m-b uppercase">About the author</span>
+
+            <div class="author-card in-post m-b-xl author-sylvain">
+  
+    <a href="/author/sylvain/">
+      <figure class="author-card__profile">
+        <picture class="">
+  <source 
+    data-srcset="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 100w,https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 300w,https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 600w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload author-card__img"
+    data-srcset="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 100w,https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 300w,https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g 600w,"
+    srcset="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g"
+    data-sizes="auto"
+    
+    data-src="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g"
+    src="https://secure.gravatar.com/avatar/712f3b8d41da133172037cbfa22a7757?s&#x3D;512&amp;d&#x3D;mm&amp;r&#x3D;g"
+    alt="Sylvain Leroux"
+    
+  >
+</picture>      </figure>
+    </a>
+
+  <div class="author-card__content flex-1 has-image">
+    <h2 class="author-card__name"><a href="/author/sylvain/">Sylvain Leroux</a></h2>
+    
+    <p class="author-card__bio">Engineer by Passion, Teacher by Vocation. My goals : to share my enthusiasm for what I teach and prepare my students to develop their skills by themselves. You can find me on &lt;a href&#x3D;&quot;https://www.yes</p>
+    
+    <div class="author-card__info flex flex-cc">
+
+      <ul class="author-card__social flex-wrap gap-sm  has-website">
+          <li>
+            <a href="https://www.yesik.it/" class=""
+              title="Website" aria-label="Website"
+              target="_blank" rel="noopener noreferrer">
+              <i class="icon icon-link icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+</i>            </a>
+          </li>
+      </ul>
+    </div>
+  </div>
+</div>        </div>
+      </div>
+
+      <div class="col-xs-12 col-lg-4 sidebar__wrapper">
+        <aside class="sidebar">
+    <span class="section-title sm">Featured</span>
+    <div class="sidebar__section">
+<a class="sidebar-story" href="https://itsfoss.com/news/firefox-apple-dispute/">            <figure class="sidebar-story__media m-r">
+              <picture class="">
+  <source 
+    data-srcset="/content/images/size/w100/format/webp/2026/11/firefox-ios-issue.png 100w,/content/images/size/w300/format/webp/2026/11/firefox-ios-issue.png 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload"
+    data-srcset="/content/images/size/w100/2026/11/firefox-ios-issue.png 100w,/content/images/size/w300/2026/11/firefox-ios-issue.png 300w,"
+    srcset="/content/images/size/w30/2026/11/firefox-ios-issue.png"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/11/firefox-ios-issue.png"
+    src="/content/images/size/w30/2026/11/firefox-ios-issue.png"
+    alt="No One is Using Real Firefox Browser on iPhones (Blame it on Apple)"
+    
+  >
+</picture>            </figure>
+          <div class="sidebar-story__content">
+            <h3 class="sidebar-story__title">No One is Using Real Firefox Browser on iPhones (Blame it on Apple)</h3>
+          </div>
+</a><a class="sidebar-story" href="https://itsfoss.com/news/proton-lumo-desktop/">            <figure class="sidebar-story__media m-r">
+              <picture class="">
+  <source 
+    data-srcset="/content/images/size/w100/format/webp/2026/11/lumo-desktop-app-banner.png 100w,/content/images/size/w300/format/webp/2026/11/lumo-desktop-app-banner.png 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload"
+    data-srcset="/content/images/size/w100/2026/11/lumo-desktop-app-banner.png 100w,/content/images/size/w300/2026/11/lumo-desktop-app-banner.png 300w,"
+    srcset="/content/images/size/w30/2026/11/lumo-desktop-app-banner.png"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/11/lumo-desktop-app-banner.png"
+    src="/content/images/size/w30/2026/11/lumo-desktop-app-banner.png"
+    alt="the lumo desktop app banner with the lumo cat mascot in it"
+    
+  >
+</picture>            </figure>
+          <div class="sidebar-story__content">
+            <h3 class="sidebar-story__title">Proton&#x27;s Lumo is Finally Useful and Gives Us Hope for a Real Private AI</h3>
+          </div>
+</a><a class="sidebar-story" href="https://itsfoss.com/news/black-friday-linux-2026/">            <figure class="sidebar-story__media m-r">
+              <picture class="">
+  <source 
+    data-srcset="/content/images/size/w100/format/webp/2026/11/black-friday-deals-linux-users.webp 100w,/content/images/size/w300/format/webp/2026/11/black-friday-deals-linux-users.webp 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload"
+    data-srcset="/content/images/size/w100/2026/11/black-friday-deals-linux-users.webp 100w,/content/images/size/w300/2026/11/black-friday-deals-linux-users.webp 300w,"
+    srcset="/content/images/size/w30/2026/11/black-friday-deals-linux-users.webp"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/11/black-friday-deals-linux-users.webp"
+    src="/content/images/size/w30/2026/11/black-friday-deals-linux-users.webp"
+    alt="Black friday deals for Linux users"
+    
+  >
+</picture>            </figure>
+          <div class="sidebar-story__content">
+            <h3 class="sidebar-story__title">Best Black Friday Deals for Linux Users in 2026</h3>
+          </div>
+</a><a class="sidebar-story" href="https://itsfoss.com/interview/dhh-asahi-omarchy-take/">            <figure class="sidebar-story__media m-r">
+              <picture class="">
+  <source 
+    data-srcset="/content/images/size/w100/format/webp/2026/11/dhh-featured-2.webp 100w,/content/images/size/w300/format/webp/2026/11/dhh-featured-2.webp 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload"
+    data-srcset="/content/images/size/w100/2026/11/dhh-featured-2.webp 100w,/content/images/size/w300/2026/11/dhh-featured-2.webp 300w,"
+    srcset="/content/images/size/w30/2026/11/dhh-featured-2.webp"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/11/dhh-featured-2.webp"
+    src="/content/images/size/w30/2026/11/dhh-featured-2.webp"
+    alt="DHH Interview"
+    
+  >
+</picture>            </figure>
+          <div class="sidebar-story__content">
+            <h3 class="sidebar-story__title">&quot;First We Take Manhattan&quot;: DHH on Omarchy, AI, Asahi and Winning the Linux Desktop</h3>
+          </div>
+</a><a class="sidebar-story" href="https://itsfoss.com/news/linux-mint-27-features/">            <figure class="sidebar-story__media m-r">
+              <picture class="">
+  <source 
+    data-srcset="/content/images/size/w100/format/webp/2026/11/mint-27-feature.webp 100w,/content/images/size/w300/format/webp/2026/11/mint-27-feature.webp 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload"
+    data-srcset="/content/images/size/w100/2026/11/mint-27-feature.webp 100w,/content/images/size/w300/2026/11/mint-27-feature.webp 300w,"
+    srcset="/content/images/size/w30/2026/11/mint-27-feature.webp"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/11/mint-27-feature.webp"
+    src="/content/images/size/w30/2026/11/mint-27-feature.webp"
+    alt="Mint 27 features"
+    
+  >
+</picture>            </figure>
+          <div class="sidebar-story__content">
+            <h3 class="sidebar-story__title">Here&#x27;s Everything New Coming to Linux Mint 27 This Christmas</h3>
+          </div>
+</a>    </div>
+
+    <div class="sidebar__section flex flex-cc hide-mobile">
+      <div align="center" data-freestar-ad="__300x250 __300x600" id="itsfoss_300x250_Sidebar1">
+        <script data-cfasync="false" type="text/javascript">
+          freestar.config.enabled_slots.push({ placementName: "itsfoss_300x250_Sidebar1", slotId: "itsfoss_300x250_Sidebar1" });
+        </script>
+      </div>
+    </div>
+
+    <span class="section-title sm">Latest</span>
+    <div class="sidebar__section">   
+<a class="sidebar-story" href="https://itsfoss.com/news/ubuntu-ai-launcher-plans/">            <figure class="sidebar-story__media m-r">
+              <picture class="">
+  <source 
+    data-srcset="/content/images/size/w100/format/webp/2026/11/warty-ai-launcher-featured.png 100w,/content/images/size/w300/format/webp/2026/11/warty-ai-launcher-featured.png 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload"
+    data-srcset="/content/images/size/w100/2026/11/warty-ai-launcher-featured.png 100w,/content/images/size/w300/2026/11/warty-ai-launcher-featured.png 300w,"
+    srcset="/content/images/size/w30/2026/11/warty-ai-launcher-featured.png"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/11/warty-ai-launcher-featured.png"
+    src="/content/images/size/w30/2026/11/warty-ai-launcher-featured.png"
+    alt="Warty, AI launcher from Ubuntu"
+    
+  >
+</picture>            </figure>
+          <div class="sidebar-story__content">
+            <h3 class="sidebar-story__title">Meet Warty, the AI Launcher Canonical Is Building for Ubuntu</h3>
+
+            <div class="sidebar-story__info">
+                <time datetime="2026-11-25" class="sidebar-story__date">
+                  25 Nov 2026
+                </time>
+            </div>
+          </div>
+</a><a class="sidebar-story" href="https://itsfoss.com/newsletter/local-ai-weekly-11/">            <figure class="sidebar-story__media m-r">
+              <picture class="">
+  <source 
+    data-srcset="/content/images/size/w100/format/webp/2026/11/local-ai.png 100w,/content/images/size/w300/format/webp/2026/11/local-ai.png 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload"
+    data-srcset="/content/images/size/w100/2026/11/local-ai.png 100w,/content/images/size/w300/2026/11/local-ai.png 300w,"
+    srcset="/content/images/size/w30/2026/11/local-ai.png"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/11/local-ai.png"
+    src="/content/images/size/w30/2026/11/local-ai.png"
+    alt="Local AI weekly"
+    
+  >
+</picture>            </figure>
+          <div class="sidebar-story__content">
+            <h3 class="sidebar-story__title">Local AI Weekly #11: Local AI Grows Up</h3>
+
+            <div class="sidebar-story__info">
+                <time datetime="2026-11-25" class="sidebar-story__date">
+                  25 Nov 2026
+                </time>
+            </div>
+          </div>
+</a><a class="sidebar-story" href="https://itsfoss.com/news/pop-os-26-04-release/">            <figure class="sidebar-story__media m-r">
+              <picture class="">
+  <source 
+    data-srcset="/content/images/size/w100/format/webp/2026/11/pop-os-26-04-lts-features-featured.webp 100w,/content/images/size/w300/format/webp/2026/11/pop-os-26-04-lts-features-featured.webp 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="lazyload"
+    data-srcset="/content/images/size/w100/2026/11/pop-os-26-04-lts-features-featured.webp 100w,/content/images/size/w300/2026/11/pop-os-26-04-lts-features-featured.webp 300w,"
+    srcset="/content/images/size/w30/2026/11/pop-os-26-04-lts-features-featured.webp"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/11/pop-os-26-04-lts-features-featured.webp"
+    src="/content/images/size/w30/2026/11/pop-os-26-04-lts-features-featured.webp"
+    alt="Pop!_OS 26.04"
+    
+  >
+</picture>            </figure>
+          <div class="sidebar-story__content">
+            <h3 class="sidebar-story__title">Pop!_OS 26.04 LTS Is Out: Here&#x27;s What a Year of COSMIC Work Gets You</h3>
+
+            <div class="sidebar-story__info">
+                <time datetime="2026-11-25" class="sidebar-story__date">
+                  25 Nov 2026
+                </time>
+            </div>
+          </div>
+</a>    </div>
+
+      <div class="sidebar__section hide-mobile flex flex-cc">
+        <div class="sidebar__subscribe">
+            <h4 class="text-acc fw-800">
+              Become a Better Linux User
+            </h4>
+            <div class="m-b text-acc" id="sidebar-input-label">
+                With the FOSS Weekly Newsletter, you learn useful Linux tips, discover applications, explore new distros and stay updated with the latest from Linux world 
+            </div>
+            <form class="subscribe-form" 
+  data-members-form="subscribe" data-style="">
+  <input data-members-email class="" 
+    type="email" autocomplete="email" placeholder="Your email address" 
+    aria-labelledby="sidebar-input-label" required> 
+  <button class="btn btn--brand" type="submit">
+    <span>Subscribe</span>
+  </button>
+  <div class="msg-success">Great! Check your inbox and click the link.</div>
+  <div class="msg-error">Sorry, something went wrong. Please try again.</div>
+</form>                  </div>
+      </div>
+
+    <div class="sidebar__section hide-mobile js-adblock-donation" style="display: none;">
+      <div class="sidebar__adblock-notice">
+        <div class="adblock-notice__icon">
+          <span class="icon-heart">❤️</span>
+        </div>
+        <h4 class="adblock-notice__title">Support Independent Content</h4>
+        <div class="adblock-notice__message">
+          <p class="text-acc">We respect your choice to use an ad blocker! It&#x27;s FOSS is an independent publication that relies on your support.</p>
+          <p class="text-acc m-t-sm">Consider supporting us to keep quality Linux content free for everyone.</p>
+        </div>
+        <div class="adblock-notice__actions">
+          <a href="https://itsfoss.com#/portal/signup" class="btn btn--brand btn--full m-b-sm" data-portal="signup">
+            Become a Member
+          </a>
+          <a href="https://www.buymeacoffee.com/itsfoss" target="_blank" rel="noopener noreferrer" class="btn btn--bordered btn--full">
+            Buy us a Coffee ☕
+          </a>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Only enable ad blocker detection for #sidebar-test hash
+      if (!window.location.hash.includes('sidebar-test')) {
+        const adblockMsg = document.querySelector('.js-adblock-donation');
+        if (adblockMsg && adblockMsg.parentNode) {
+          adblockMsg.parentNode.removeChild(adblockMsg);
+        }
+      }
+    </script>
+
+    <div class="sidebar__section is-sticky flex-direction: column hide-mobile">
+      <div align="center" data-freestar-ad="__336x280 __336x280" id="itsfoss_300x250_300x600_Sidebar2_new">
+        <script data-cfasync="false" type="text/javascript">
+          freestar.config.enabled_slots.push({ placementName: "itsfoss_300x250_300x600_Sidebar2_new", slotId: "itsfoss_300x250_300x600_Sidebar2_new" });
+        </script>
+      </div>
+    </div>
+
+</aside>
+      </div>
+    </div>
+  </div>
+
+
+
+
+<div class="container wrapper flex flex-wrap gap-lg m-b-lg">
+  
+<div class="post-comments radius-double p-lg p-b-0 flex-1 self-align-start" id="comments">
+  <script src="https://cdn.fastcomments.com/js/embed-v2.min.js"></script>
+      <div id="fastcomments-widget"></div>
+      <script>
+      (function () {
+      let simpleSSO = null;
+          simpleSSO = {
+              loginURL: '#/portal/signin'
+          }
+      FastCommentsUI(document.getElementById('fastcomments-widget'), {
+      tenantId: "zzbYFZ39cH4",
+      simpleSSO: simpleSSO,
+      url: window.location.origin + window.location.pathname,
+      urlId: window.location.origin + window.location.pathname
+      });
+      })();
+  </script>
+</div>
+
+
+
+          <div class="related-posts radius-double p-lg flex-1 self-align-start">
+        <span class="section-title sm m-b uppercase">Read next</span>
+        <div class="post-list m-b-sm">
+            <a class="post-list-item" href="/install-unity-arch-linux/">
+              <h3 class="post-list-item__title">How to Install Unity Desktop on Arch Linux</h3>
+              <i class="icon icon-chevron-right">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-chevron-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+   <polyline points="9 6 15 12 9 18"></polyline>
+</svg>
+</i>            </a>
+            <a class="post-list-item" href="/unicode-linux/">
+              <h3 class="post-list-item__title">Battle of the Texts and the Unicode Savior</h3>
+              <i class="icon icon-chevron-right">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-chevron-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+   <polyline points="9 6 15 12 9 18"></polyline>
+</svg>
+</i>            </a>
+            <a class="post-list-item" href="/monica/">
+              <h3 class="post-list-item__title">Monica: An Open-Source App for Personal Relationship Management</h3>
+              <i class="icon icon-chevron-right">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-chevron-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+   <polyline points="9 6 15 12 9 18"></polyline>
+</svg>
+</i>            </a>
+            <a class="post-list-item" href="/neovim-gui-editors/">
+              <h3 class="post-list-item__title">5 NeoVim GUI Editors You Could Try If You are Not a Total Terminal Junkie</h3>
+              <i class="icon icon-chevron-right">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-chevron-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+   <polyline points="9 6 15 12 9 18"></polyline>
+</svg>
+</i>            </a>
+            <a class="post-list-item" href="/rnote/">
+              <h3 class="post-list-item__title">Rnote: An Open-Source Drawing App for Notes and Annotation</h3>
+              <i class="icon icon-chevron-right">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-chevron-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+   <polyline points="9 6 15 12 9 18"></polyline>
+</svg>
+</i>            </a>
+        </div>
+      </div>
+</div>
+
+
+    </main>
+
+          <section class="container wrapper section cta m-b-0 is-post" >
+      <div class="cta__inner radius-double is-rel w-100 p-t-lg p-b-lg has-img">
+        <div class="cta__content flex flex-col is-rel z-index-1">
+
+           <h2 class="cta__title">Become a Better Linux User</h2>
+           <p id="cta-input-label" class="cta__description opacity-075">With the FOSS Weekly Newsletter, you learn useful Linux tips, discover applications, explore new distros and stay updated with the latest from Linux world </p>
+          
+              <form class="subscribe-form" 
+  data-members-form="signup" data-style="inline-joined">
+  <input data-members-email class="" 
+    type="email" autocomplete="email" placeholder="Your email address" 
+    aria-labelledby="cta-input-label" required> 
+  <button class="btn btn--brand btn--gradient uppercase" type="submit">
+    <span>Subscribe</span>
+  </button>
+  <div class="msg-success">Great! Check your inbox and click the link.</div>
+  <div class="msg-error">Sorry, something went wrong. Please try again.</div>
+</form>        </div>
+        
+
+          <figure class="cta__media">
+            <img class="lazyload cta__img"
+            src="/assets/images/itsfoss-cta.webp"
+            alt="itsfoss happy penguin"/>
+          </figure>
+
+      </div>
+    </section>
+
+      <footer class="footer">
+  <div class="container wrapper">
+    <div class="row m-b">
+      <div class="col-xs-12 col-md-4">
+        <div class="footer__brand flex items-center">
+            <picture class="">
+  <source 
+    data-srcset="/content/images/size/w300/format/webp/2026/01/itsfoss-logo.png 300w,"
+    data-sizes="auto"
+    
+    type="image/webp"
+  >
+  <img class="footer__logo m-r lazyload"
+    data-srcset="/content/images/size/w300/2026/01/itsfoss-logo.png 300w,"
+    srcset="/content/images/size/w30/2026/01/itsfoss-logo.png"
+    data-sizes="auto"
+    
+    data-src="/content/images/size/w100/2026/01/itsfoss-logo.png"
+    src="/content/images/size/w30/2026/01/itsfoss-logo.png"
+    alt="It&#x27;s FOSS"
+    
+  >
+</picture>        </div>
+
+        <div class="footer__description" id="footer-input-label">
+          Making You A Better Linux User
+        </div>
+
+              <form class="subscribe-form radius-rounded m-b" 
+  data-members-form="subscribe" data-style="inline-joined">
+  <input data-members-email class="w-100 radius-rounded" 
+    type="email" autocomplete="email" placeholder="Your email address" 
+    aria-labelledby="footer-input-label" required> 
+  <button class="btn btn--primary radius-rounded" type="submit">
+    <span>Subscribe</span>
+  </button>
+  <div class="msg-success">Great! Check your inbox and click the link.</div>
+  <div class="msg-error">Sorry, something went wrong. Please try again.</div>
+</form>      </div>
+
+      <div class="col-xs-12 col-md-4 m-b footer-nav">
+        <span class="fw-700 m-b-sm display-block text-acc">Navigation</span>
+        <div class="grid col-2">
+          <ul class="nav">
+    <li class="nav-black-friday-deals" 
+      data-label="💸 Black Friday Deals" data-length="21">
+      <a href="https://itsfoss.com/news/black-friday-linux-2026/">
+        <span>💸 Black Friday Deals</span>
+      </a>
+    </li>
+    <li class="nav-newsletter" 
+      data-label="📬 Newsletter" data-length="13">
+      <a href="https://itsfoss.com/newsletter/">
+        <span>📬 Newsletter</span>
+      </a>
+    </li>
+    <li class="nav-events" 
+      data-label="🎫 Events" data-length="9">
+      <a href="https://itsfoss.com/events/">
+        <span>🎫 Events</span>
+      </a>
+    </li>
+    <li class="nav-quizzes-puzzles" 
+      data-label="🧩 Quizzes &amp; Puzzles" data-length="20">
+      <a href="https://itsfoss.com/quiz/">
+        <span>🧩 Quizzes &amp; Puzzles</span>
+      </a>
+    </li>
+    <li class="nav-support-us" 
+      data-label="❤️ Support Us" data-length="13">
+      <a href="https://ko-fi.com/itsfoss">
+        <span>❤️ Support Us</span>
+      </a>
+    </li>
+    <li class="nav-more" 
+      data-label="More" data-length="4">
+      <a href="#" onclick="this.parentNode.classList.toggle('is-active')">
+        <span>More</span>
+      </a>
+    </li>
+    <li class="nav-resources is-subitem" 
+      data-label="- 🎒 Resources" data-length="14">
+      <a href="https://itsfoss.com/resources/">
+        <span>- 🎒 Resources</span>
+      </a>
+    </li>
+    <li class="nav-youtube is-subitem" 
+      data-label="- ▶️ YouTube" data-length="12">
+      <a href="https://www.youtube.com/@itsfoss">
+        <span>- ▶️ YouTube</span>
+      </a>
+    </li>
+    <li class="nav-community is-subitem" 
+      data-label="- 🏘️ Community" data-length="15">
+      <a href="https://itsfoss.community/">
+        <span>- 🏘️ Community</span>
+      </a>
+    </li>
+    <li class="nav-about" 
+      data-label="📖 About" data-length="8">
+      <a href="https://itsfoss.com/about/">
+        <span>📖 About</span>
+      </a>
+    </li>
+    <li class="nav-contact-us is-subitem" 
+      data-label="- Contact Us" data-length="12">
+      <a href="https://itsfoss.com/contact-us/">
+        <span>- Contact Us</span>
+      </a>
+    </li>
+    <li class="nav-policies is-subitem" 
+      data-label="- Policies" data-length="10">
+      <a href="https://itsfoss.com/policies/">
+        <span>- Policies</span>
+      </a>
+    </li>
+    <li class="nav-members" 
+      data-label="👤 Members" data-length="10">
+      <a href="#" onclick="this.parentNode.classList.toggle('is-active')">
+        <span>👤 Members</span>
+      </a>
+    </li>
+    <li class="nav-get-plus-membership is-subitem" 
+      data-label="- Get Plus Membership" data-length="21">
+      <a href="https://itsfoss.com/membership/">
+        <span>- Get Plus Membership</span>
+      </a>
+    </li>
+    <li class="nav-free-ebooks-for-members is-subitem" 
+      data-label="- Free eBooks for Members" data-length="25">
+      <a href="https://itsfoss.com/plus-member-resources/">
+        <span>- Free eBooks for Members</span>
+      </a>
+    </li>
+</ul>
+
+            <ul class="nav secondary submenu">
+    <li class="nav-about" 
+      data-label="About" data-length="5">
+      <a href="https://itsfoss.com/about/">
+        <span>About</span>
+      </a>
+    </li>
+    <li class="nav-privacy-policy" 
+      data-label="Privacy Policy" data-length="14">
+      <a href="https://itsfoss.com/privacy-policy/">
+        <span>Privacy Policy</span>
+      </a>
+    </li>
+    <li class="nav-linux-courses" 
+      data-label="Linux Courses" data-length="13">
+      <a href="https://linuxhandbook.com/">
+        <span>Linux Courses</span>
+      </a>
+    </li>
+</ul>
+        </div>
+      </div>
+
+      <div class="col-xs-12 col-sm-6 col-md-2 m-b">
+              <span class="fw-700 m-b-sm display-block text-acc">Resources</span>
+              <ul class="nav">
+                  <li><a href="/tag/courses/">Courses 🎓</a></li>
+                  <li><a href="/tag/distro-resources/">Distro Resources 📖</a></li>
+                  <li><a href="/tag/guides/">Guides 📒</a></li>
+              </ul>
+      </div>
+
+      <div class="col-xs-12 col-sm-6 col-md-2 m-b">
+        <span class="fw-700 m-b-sm display-block text-acc">Social</span>
+        <div class="social-links flex flex-col">
+            <a href="https://www.facebook.com/itsfoss" class="facebook" aria-label="Facebook"><i class="icon icon-facebook icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-facebook" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M7 10v4h3v7h4v-7h3l1 -4h-4v-2a1 1 0 0 1 1 -1h3v-4h-3a5 5 0 0 0 -5 5v2h-3" />
+</svg>
+
+
+
+</i><span>Facebook</span></a>
+
+  <a href="https://x.com/itsfoss" class="twitter" aria-label="Twitter"><i class="icon icon-twitter-x icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-x" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+  <path d="M4 4l11.733 16h4.267l-11.733 -16z"></path>
+  <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"></path>
+</svg>
+</i><span>Twitter</span></a>
+
+<a href="https://itsfoss.com/rss/" class="rss" aria-label="RSS"><i class="icon icon-rss icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-rss" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <circle cx="5" cy="19" r="1" />
+  <path d="M4 4a16 16 0 0 1 16 16" />
+  <path d="M4 11a9 9 0 0 1 9 9" />
+</svg>
+
+
+
+</i><span>RSS</span></a>
+
+<a href="https://bsky.app/profile/itsfoss.bsky.social" class="bluesky" aria-label="Bluesky"><i class="icon icon-bluesky icon--sm">
+  <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bluesky"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6.335 5.144c-1.654 -1.199 -4.335 -2.127 -4.335 .826c0 .59 .35 4.953 .556 5.661c.713 2.463 3.13 2.75 5.444 2.369c-4.045 .665 -4.889 3.208 -2.667 5.41c1.03 1.018 1.913 1.59 2.667 1.59c2 0 3.134 -2.769 3.5 -3.5c.333 -.667 .5 -1.167 .5 -1.5c0 .333 .167 .833 .5 1.5c.366 .731 1.5 3.5 3.5 3.5c.754 0 1.637 -.571 2.667 -1.59c2.222 -2.203 1.378 -4.746 -2.667 -5.41c2.314 .38 4.73 .094 5.444 -2.369c.206 -.708 .556 -5.072 .556 -5.661c0 -2.953 -2.68 -2.025 -4.335 -.826c-2.293 1.662 -4.76 5.048 -5.665 6.856c-.905 -1.808 -3.372 -5.194 -5.665 -6.856z" /></svg>
+</i><span>Bluesky</span></a>
+
+<a href="https://mastodon.social/@itsfoss" class="mastodon" aria-label="Mastodon"><i class="icon icon-mastodon icon--sm">
+  <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-mastodon"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M18.648 15.254c-1.816 1.763 -6.648 1.626 -6.648 1.626a18.262 18.262 0 0 1 -3.288 -.256c1.127 1.985 4.12 2.81 8.982 2.475c-1.945 2.013 -13.598 5.257 -13.668 -7.636l-.026 -1.154c0 -3.036 .023 -4.115 1.352 -5.633c1.671 -1.91 6.648 -1.666 6.648 -1.666s4.977 -.243 6.648 1.667c1.329 1.518 1.352 2.597 1.352 5.633s-.456 4.074 -1.352 4.944z" /><path d="M12 11.204v-2.926c0 -1.258 -.895 -2.278 -2 -2.278s-2 1.02 -2 2.278v4.722m4 -4.722c0 -1.258 .895 -2.278 2 -2.278s2 1.02 2 2.278v4.722" /></svg>
+</i><span>Mastodon</span></a>
+
+
+<a href="https://github.com/itsfoss" class="github" aria-label="Github"><i class="icon icon-github icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <desc>Download more icon variants from https://tabler-icons.io/i/brand-github</desc>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+</i><span>Github</span></a>
+
+<a href="https://www.instagram.com/itsfoss/" class="instagram" aria-label="Instagram"><i class="icon icon-instagram icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-instagram" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <desc>Download more icon variants from https://tabler-icons.io/i/brand-instagram</desc>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <rect x="4" y="4" width="16" height="16" rx="4" />
+  <circle cx="12" cy="12" r="3" />
+  <line x1="16.5" y1="7.5" x2="16.5" y2="7.501" />
+</svg>
+
+
+
+</i><span>Instagram</span></a>
+
+
+<a href="https://www.reddit.com/r/LinuxUsersGroup/" class="reddit" aria-label="Reddit"><i class="icon icon-reddit icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-reddit" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 8c2.648 0 5.028 .826 6.675 2.14a2.5 2.5 0 0 1 2.326 4.36c0 3.59 -4.03 6.5 -9 6.5c-4.875 0 -8.845 -2.8 -9 -6.294l-1 -.206a2.5 2.5 0 0 1 2.326 -4.36c1.646 -1.313 4.026 -2.14 6.674 -2.14z" />
+  <path d="M12 8l1 -5l6 1" />
+  <circle cx="19" cy="4" r="1" />
+  <circle cx="9" cy="13" r=".5" fill="currentColor" />
+  <circle cx="15" cy="13" r=".5" fill="currentColor" />
+  <path d="M10 17c.667 .333 1.333 .5 2 .5s1.333 -.167 2 -.5" />
+</svg>
+
+
+
+</i><span>Reddit</span></a>
+
+<a href="https://t.me/itsfoss_official" class="telegram" aria-label="Telegram"><i class="icon icon-telegram icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-telegram" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <desc>Download more icon variants from https://tabler-icons.io/i/brand-telegram</desc>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M15 10l-4 4l6 6l4 -16l-18 7l4 2l2 6l3 -4" />
+</svg>
+
+
+
+</i><span>Telegram</span></a>
+
+
+
+<a href="https://www.youtube.com/@Itsfoss" class="youtube" aria-label="Youtube"><i class="icon icon-youtube icon--sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-youtube" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <desc>Download more icon variants from https://tabler-icons.io/i/brand-youtube</desc>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <rect x="3" y="5" width="18" height="14" rx="4" />
+  <path d="M10 9l5 3l-5 3z" />
+</svg>
+
+
+
+</i><span>Youtube</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <div class="footer__copy">
+        <span>&copy;2026&nbsp;<a href="https://itsfoss.com">It&#x27;s FOSS</a>.</span>
+        <span>Hosted on&nbsp;<a href="https://m.do.co/c/d58840562553">Digital Ocean (get $200 in FREE credits)</a>&nbsp;&&nbsp;Published with&nbsp;<a href="https://ghost.org/pricing/?via=abhishek70">Ghost</a>&nbsp;&&nbsp;<a href="https://brightthemes.lemonsqueezy.com/?aff=GNoD0">Rinne</a>.</span>
+      </div>
+
+      <div class="color-scheme flex flex-cc radius-half">
+  <div class="color-scheme-symbol">
+    <span class="accent-bg"></span>
+  </div>
+  <select class="color-scheme-select radius-half js-color-scheme-select" aria-label="Change color scheme">
+    <option value="system" selected>System</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+  </select>
+  <i class="icon icon-select">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-select" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M17 8.517L12 3 7 8.517M7 15.48l5 5.517 5-5.517"></path>
+</svg>
+
+
+
+</i></div>    </div>
+
+  </div>
+</footer>
+
+    <dialog class="notification">
+  <i class="icon icon-success notification-icon">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M9 12l2 2l4 -4" />
+</svg>
+
+
+
+</i>  <i class="icon icon-error notification-icon">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-octagon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M8.7 3h6.6c.3 0 .5 .1 .7 .3l4.7 4.7c.2 .2 .3 .4 .3 .7v6.6c0 .3 -.1 .5 -.3 .7l-4.7 4.7c-.2 .2 -.4 .3 -.7 .3h-6.6c-.3 0 -.5 -.1 -.7 -.3l-4.7 -4.7c-.2 -.2 -.3 -.4 -.3 -.7v-6.6c0 -.3 .1 -.5 .3 -.7l4.7 -4.7c.2 -.2 .4 -.3 .7 -.3z" />
+  <line x1="12" y1="8" x2="12" y2="12" />
+  <line x1="12" y1="16" x2="12.01" y2="16" />
+</svg>
+
+
+
+</i>  <i class="icon icon-warning notification-icon">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-triangle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 9v2m0 4v.01" />
+  <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" />
+</svg>
+
+
+
+</i>  <p class="notification-msg signup-success">Great! You’ve successfully signed up.</p> 
+  <p class="notification-msg signin-success">Welcome back! You&#x27;ve successfully signed in.</p> 
+  <p class="notification-msg subscribe-success">You&#x27;ve successfully subscribed to It&#x27;s FOSS.</p> 
+  <p class="notification-msg link-expired">Your link has expired.</p> 
+  <p class="notification-msg checkout-success">Success! Check your email for magic link to sign-in.</p> 
+  <p class="notification-msg billing-success">Success! Your billing info has been updated.</p> 
+  <p class="notification-msg billing-cancel">Your billing was not updated.</p> 
+  <button class="notification-close js-notification-close" aria-label="Close" onclick="closeNotification(event.currentTarget.parentNode);">
+    <i class="icon icon-x">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-x" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <line x1="18" y1="6" x2="6" y2="18" />
+  <line x1="6" y1="6" x2="18" y2="18" />
+</svg>
+</i>  </button>
+</dialog>
+
+
+    
+
+    
+
+      <script>
+    // Copy button
+    const copyBtn = document.querySelector('.js-copy-link');
+    if (copyBtn) {
+      copyBtn.onclick = function(event) {
+        copyToClipboard(event.currentTarget, event.currentTarget.getAttribute('data-url'));
+      }
+    }
+    
+    /** 
+    * Copy to clipboard
+    * @src - source element
+    * @str - string to copy
+    */ 
+    const copyToClipboard = function(src, str) {
+      const el = document.createElement('textarea');
+      el.value = str;
+      el.setAttribute('readonly', '');
+      el.style.position = 'absolute';
+      el.style.left = '-9999px';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+
+      src.classList.add('has-tooltip');
+      src.setAttribute('data-label', 'Copied!');
+
+      src.onmouseleave = function() { 
+        src.classList.remove('has-tooltip');
+        setTimeout(function(){
+          src.setAttribute('data-label', '');
+        }, 500); 
+      }
+    };
+  </script>
+
+<script>
+  const navItems = document.querySelectorAll('.header .nav:not(.submenu) li, .menu .nav:not(.submenu) li')
+  const allNavItems = document.querySelectorAll('.is-subitem')
+
+  // Remove '-' signs
+  allNavItems.forEach(item => {
+    const itemName = item.querySelector('a span')
+    itemName.innerText = itemName.innerText.slice(1)
+  });
+
+  // Add subitems in place
+  let subMenu, hasItems
+  navItems.forEach((item, index) => {
+    if (item.classList.contains('is-subitem') && !navItems[index - 1].classList.contains('is-subitem')) navItems[index - 1].classList.add('is-mainitem'); 
+    subMenu = item.classList.contains('is-subitem') ? subMenu : document.createElement('ul');
+    if (item.classList.contains('is-subitem')) { 
+      subMenu.appendChild(item)
+      subMenu.classList.add('nav','submenu')
+    } else { 
+      item.appendChild(subMenu)
+    }
+  });
+</script>
+
+  <script>
+    const submenus = document.querySelectorAll('.menu .is-mainitem')
+    const toggle = document.querySelector('[data-toggle-template]');
+
+    submenus.forEach(menu => { 
+      const toggleBtn = toggle.content.cloneNode(true);
+      menu.appendChild(toggleBtn);
+    });
+  </script>
+
+  <script>
+    // Give the parameter a variable name
+    const qsParams = new URLSearchParams(window.location.search);
+    const isAction = qsParams.has('action');
+    const isStripe = qsParams.has('stripe');
+    const success = qsParams.get('success');
+    const action = qsParams.get('action');
+    const stripe = qsParams.get('stripe');
+
+    if (qsParams && isAction) {
+      if (success === "true") {
+        switch (action) {
+          case 'subscribe':
+            openNotification('subscribe-success');
+            break;
+          case 'signup': 
+            openNotification('signup-success');
+            break;
+          case 'signin':
+            openNotification('signin-success');
+            break;
+          default:
+            break;
+        }
+      } else {
+        openNotification('link-expired');
+      }
+    }
+
+    if (qsParams && isStripe) {
+      switch (stripe) {
+        case 'success':
+          openNotification('checkout-success');
+          break;
+        case 'billing-update-success':
+          openNotification('billing-success');
+          break;
+        case 'billing-update-cancel':
+          openNotification('billing-cancel');
+          break;
+        default:
+          break;
+      }
+    }
+
+    /**
+    * Handle Notifications
+    */
+    function openNotification(type) {
+      const notification = document.querySelector('dialog.notification');
+      if (notification) { 
+        notification.setAttribute('data-msg-type', type);
+        notification.show();
+        setTimeout(function(){ closeNotification(notification); }, 3000);
+      }
+    }
+    
+    /**
+    * Clean URI
+    */
+    function clearURI() {
+      window.history.replaceState({}, '', `${window.location.pathname}`);
+    }
+
+    function closeNotification(notification) {
+      notification.close();
+      clearURI();
+      setTimeout(function(){ notification.removeAttribute('data-msg-type') }, 500);
+    }
+  </script>
+
+
+    <!-- HTML for contextly -->
+<script>
+  Contextly.ready('widgets');
+</script>
+
+<!-- Quick Search UI -->
+<script src="https://cdn.quicksearchui.com/qsui-min.js" 
+  data-api-key="vFT0K5B9sFyVN0jDorSvt17ukhg1BPxh" 
+  data-collection="project_695dead05c7c58689575f5e7" 
+  data-project-id="695dead05c7c58689575f5e7"></script>
+
+<!-- Custom GitHub stats display -->
+<script async src="https://stats.itsfoss.com/widget.js"></script>
+
+    <!-- HTML for geo depending button from Freestar-->
+<button id="pmLink" class="btn btn--primary m-r-sm">Privacy Manager</button>
+
+<!-- Blockthrough script for freestar-->
+<script type="text/javascript" async src="https://btloader.com/tag?o=5714937848528896&upapi=true"></script>
+
+
+
+  </body>
+</html>

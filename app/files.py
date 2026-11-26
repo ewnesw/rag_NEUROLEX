@@ -13,7 +13,7 @@ import json
 def get_files(path): 
     files = list()
     formats=[".pdf",".docx",".txt",".html",".htm",".md"] # we list specified filetypes to ensure avoiding not wanted files
-    for x in os.listdir("./docs"):
+    for x in os.listdir(path):
         for y in formats:
             if x.endswith(y):
             # Prints only text file present in My Folder

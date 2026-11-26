@@ -77,7 +77,7 @@ def rag_interface():
 
     return interface 
 
-def generate_rag_context(folder):
+def generate_rag_context(folder,collection):
     print("getting files in folder "+folder+" ...")
     files = get_files(folder)
     print("got "+str(len(files)) + " files in folder "+folder+" ...")
@@ -100,19 +100,20 @@ def generate_rag_context(folder):
         )
 
 # init connection to chromadb docker service, return collection to global variable
-def init_chromadb(folder):
+def init_chromadb(folder,col_name):
     chroma_client = chromadb.HttpClient(host="chromadb", port=8000)
-    collection = chroma_client.get_collection(name="TCP-IP")
-    if collection==None: # assert collection exists, if not generate and fill embeddings from files in firectory arg
-        collection = chroma_client.create_collection(name="TCP-IP")
-        generate_rag_context(folder) # need to find a way to assert collection ne  
+    try:
+        collection = chroma_client.get_collection(name=col_name)
+    except:
+        collection = chroma_client.create_collection(name=col_name)
+        generate_rag_context(folder,collection)  
     return collection
 
 if __name__ == '__main__':
     nltk.download("punkt") # download in case of fresh install
     nltk.download("punkt_tab")
-    global collection 
-    collection = init_chromadb("./docs")
+    global collection
+    collection = init_chromadb("./docs/kernel","microkernel")
     demo = rag_interface()    
     demo.launch(server_port=7869,server_name="0.0.0.0")
 
