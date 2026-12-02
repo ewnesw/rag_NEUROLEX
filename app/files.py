@@ -10,9 +10,8 @@ import string
 import requests
 import json
 
-def get_files(path): 
+def get_files(path,formats): 
     files = list()
-    formats=[".pdf",".docx",".txt",".html",".htm",".md"] # we list specified filetypes to ensure avoiding not wanted files
     for x in os.listdir(path):
         for y in formats:
             if x.endswith(y):
@@ -80,8 +79,10 @@ def parse_file(path):
 def chunk_tokens(tokens,length, ssize=100, overlap=20): # ssize -> size of chunk, rename to csize ? 
     chunks = []
     i=0
+    print(tokens)
     while(i+ssize < length):
         chunks.append(" ".join(tokens[i:i+ssize])) # joining tokens to form sentences (chunks ) to embed
+        print(chunks)
         i = i+ssize-overlap
     chunks.append(" ".join(tokens[i:])) # last tokens left with length<ssize
     return chunks 

@@ -4,3 +4,6 @@ nltk
 chromadb
 ollama
 gradio
+matplotlib
+numpy
+pandas
