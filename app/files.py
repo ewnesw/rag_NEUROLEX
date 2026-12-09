@@ -76,13 +76,12 @@ def parse_file(path):
             "length": length,
             "tokens": cleaned} 
 
-def chunk_tokens(tokens,length, ssize=100, overlap=20): # ssize -> size of chunk, rename to csize ? 
+def chunk_tokens(tokens,length, ssize, overlap): # ssize -> size of chunk, rename to csize ? 
     chunks = []
     i=0
-    print(tokens)
+    print("size of tokens: ",length)
     while(i+ssize < length):
         chunks.append(" ".join(tokens[i:i+ssize])) # joining tokens to form sentences (chunks ) to embed
-        print(chunks)
         i = i+ssize-overlap
     chunks.append(" ".join(tokens[i:])) # last tokens left with length<ssize
     return chunks 

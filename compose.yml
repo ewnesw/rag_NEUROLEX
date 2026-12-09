@@ -85,6 +85,8 @@ services:
       - "7869:7869"
     environment:
       - PYTHONUNBUFFERED=1
+      - RAG_SSIZE
+      - RAG_OVERLAP
     depends_on:
       - chromadb
       - tika 
