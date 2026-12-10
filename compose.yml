@@ -2,7 +2,7 @@ services:
   ollama:
     image: docker.io/ollama/ollama:0.40.14
     ports:
-      - 11434 
+      - 11434:11434 
     volumes:
       - ./ollama/ollama:/root/.ollama:Z
     container_name: ollama

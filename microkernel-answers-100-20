@@ -1,0 +1,109 @@
+Loaded as API: http://localhost:7869/
+
+ Who invented microkernel ?
+
+According to the provided context, the roots of microkernels trace back to **Danish computer pioneer Per Brinch Hansen** and his work at **Regnecentralen**, specifically with the **RC 4000 multiprogramming system** (introduced in 1967).
+[Source: *Microkernel.pdf*] (https://en.wikipedia.org/wiki/rc_4000_multiprogramming_system).
+
+ What are the differents OSes using microkernel architecture ?
+
+Based on the provided context, the following operating systems (OSes) are explicitly mentioned as using **microkernel architecture**:
+
+1. **RC-4000 Nucleus** ([AOS_Final.pdf])
+2. **STAROS** ([AOS_Final.pdf])
+3. **Chorus** ([AOS_Final.pdf])
+4. **QNX** ([AOS_Final.pdf])
+5. **SPIN** ([AOS_Final.pdf])
+6. **Exokernel** ([AOS_Final.pdf])
+7. **L4** ([AOS_Final.pdf])
+8. **L4re** ([AOS_Final.pdf])
+9. **Sel4** ([AOS_Final.pdf])
+10. **Nova Hypervisor** ([AOS_Final.pdf])
+11. **Muen Separation Kernel** ([AOS_Final.pdf])
+
+*(Note: The context does not list all possible microkernel-based OSes but these are the ones explicitly referenced.)*
+
+ What happened between Minix and Intel ?
+
+According to the context, the following events occurred between **Minix** and **Intel**:
+
+1. **Initial Contact (Years Ago)**:
+   - Intel engineers contacted **Andrew Tannenbaum**, the creator of Minix, asking technical questions and requesting code modifications to selectively remove parts of the system to reduce its footprint.
+   - Intel never explained the specific reason for their interest in Minix ([source] [index.html](http://www.cs.vu.nl/~east/intel/?ref=itsfoss.com)).
+
+2. **Radio Silence**:
+   - After the initial engagement, there was a period of **radio silence for a couple of years** before Intel’s renewed interest resurfaced ([source] [index.html](http://www.cs.vu.nl/~east/intel/?ref=itsfoss.com)).
+
+3. **Intel’s Use of Minix**:
+   - **Post-2015**, all Intel chipsets integrated **Minix 3** as the software component of the **Intel Management Engine (Intel ME)** ([source] [Minix.pdf](https://web.archive.org/web/20180603231446/http://www.minix3.org/conference/2016/program.html)).
+
+4. **Tannenbaum’s Stance**:
+   - Tannenbaum explicitly stated he **did not cooperate** with Intel and declared no feedback about Intel’s usage of Minix ([source] [index.html](http://www.cs.vu.nl/~east/intel/?ref=itsfoss.com)).
+
+5. **No Public Explanation**:
+   - Intel’s motivations remain unclear, and Tannenbaum did not disclose why they pursued Minix ([source] [index.html](http://www.cs.vu.nl/~east/intel/?ref=itsfoss.com)).
+
+ Why microkernels were invented ?
+
+According to the provided context, microkernels were invented as a response to the challenges of adapting **monolithic kernels** to new systems, particularly due to the rapid development of:
+
+- **New device drivers, protocol stacks, file systems, and other low-level software** ([Microkernel.pdf](https://en.wikipedia.org/wiki/kernel_(operating_system))).
+- **The difficulty in managing and maintaining large, monolithic kernel codebases** that grew excessively in size, leading to bugs and complexity ([Microkernel.pdf](https://en.wikipedia.org/wiki/kernel_(operating_system))).
+- **The goal of separating kernel functionality** from user-space services to allow finer tuning, improved security, and modular development ([Microkernel.pdf](https://en.wikipedia.org/wiki/kernel_(operating_system))).
+
+Additionally, microkernels aimed to enable **easier development and maintenance** of OS components by treating them as user-space programs, reducing unintended side effects and facilitating the creation of new operating systems on a common core ([Microkernel.pdf](https://en.wikipedia.org/wiki/kernel_(operating_system))).
+
+ What are the differences with monolithic kernels ?
+
+Here are the differences between **monolithic kernels**, cited directly from the provided context:
+
+1. **Structure**:
+   - *"a single large process running entirely in a single address space"* ([Kernel_(operating_system).pdf]).
+   - *"a single static binary file"* ([language agnostic - What is difference between monolithic and micro kernel_ - Stack Overflow.pdf]).
+
+2. **Code Execution**:
+   - *"all kernel services exist and execute in the kernel address space"* ([monolithic_kernel.pdf]).
+   - *"all of their code is in the same address space"* ([language agnostic - What is difference between monolithic and micro kernel_ - Stack Overflow.pdf]).
+
+3. **Hardware Access**:
+   - *"rich and powerful hardware access"* ([Kernel_(operating_system).pdf]).
+
+4. **Device Drivers**:
+   - *"device drivers reside in the kernel space"* ([language agnostic - What is difference between monolithic and micro kernel_ - Stack Overflow.pdf]).
+
+5. **Security**:
+   - *"less secure than microkernels"* ([Kernel_(operating_system).pdf]).
+   - *"failures (exceptions) in the drivers may lead to crashes"* ([Kernel_(operating_system).pdf]).
+
+6. **Examples**:
+   - *"unix, linux"* ([language agnostic - What is difference between monolithic and micro kernel_ - Stack Overflow.pdf]).
+
+7. **Development & Maintenance**:
+   - *"easier to implement"* (stated by Ken Thompson) ([Kernel_(operating_system).pdf]).
+   - *"bug in a device driver might crash the entire system"* ([Kernel_(operating_system).pdf]).
+
+8. **Performance & Maintenance Overhead**:
+   - *"dependencies between system components"* ([Kernel_(operating_system).pdf]).
+   - *"adding a new feature means recompiling the whole kernel"* ([language agnostic - What is difference between monolithic and micro kernel_ - Stack Overflow.pdf]).
+
+9. **IPC (Inter-Process Communication)**:
+   - *"uses signals and sockets"* ([language agnostic - What is difference between monolithic and micro kernel_ - Stack Overflow.pdf]).
+
+ What a microkernel is managing ?
+
+According to the provided context, a **microkernel** manages only the following essential services in kernel space:
+
+- **[Inter-process communication (IPC)](https://www.geeksforgeeks.org/operating-systems/inter-process-communication-ipc/)**
+- **[Memory management](https://www.geeksforgeeks.org/operating-systems/memory-management-in-operating-system/)**
+- **[CPU scheduling](https://www.geeksforgeeks.org/operating-systems/cpu-scheduling-in-operating-systems/)**
+
+*(Source: [micronkernel-in-os.html](micronkernel-in-os.html))*
+
+ Is there microkernel in Intel chips ?
+
+No, according to the provided context, **there is no mention of microkernels being present in Intel chips**. The available references only discuss microkernels in the context of operating systems (e.g., Mach, L4, seL4), their development history, and their design principles—not hardware architectures like Intel processors.
+
+If you are asking about **Intel’s own operating system implementations** (e.g., their microarchitecture or embedded systems), the context does not provide details.
+
+ Did Andrew Tanenbaum had conflict with Linus Torvalds ?
+

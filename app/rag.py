@@ -126,7 +126,7 @@ def query_rag(question,history,use_rag,temp,n_res,min_score,metrics,data): # arg
             #    if i.endswith(y) and i not in data["filetypes"].values():
             #        data["filetypes"][y].append(i)
 
-        prompt = f"""Use ONLY the information in the CONTEXT below to answer the QUESTION and don't forget to CITE the [SOURCE].
+        prompt = f""" CITE ONLY the information in the CONTEXT below to answer the QUESTION and don't forget to CITE the [SOURCE].
                 If the answer is not in the context, say you don't know.
  
                 CONTEXT:
