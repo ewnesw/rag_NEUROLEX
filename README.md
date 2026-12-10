@@ -13,7 +13,6 @@ You can find at the root files :
 - test.py for testing our rag
 - README.md ( this file ) 
 - compose.yml to run the project using docker/podman compose ( i personnaly used podman )
-- microkernel-<RAG_SSIZE>-<RAG_OVERLAP>-<temp>.md those files are for manual analysis in my report, they are output from test.py with different RAG_SSIZE/RAG_OVERLAP and temperature.
 
 There is also some directories containing key components for this project :
 - app/ containing rag.py and files.py for the custom RAG code
@@ -22,6 +21,7 @@ There is also some directories containing key components for this project :
 - ollama/ for serving models ( i chosed Ministral3:3b and allmini )
 - tika/ for tika's config
 - jupyter/ containing testing notebooks
+- reports containings outputs of test.py with the format microkernel-<RAG_SSIZE>-<RAG_OVERLAP>-<temp>.md
 
 ## SETUP
 
