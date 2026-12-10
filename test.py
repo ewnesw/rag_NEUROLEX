@@ -20,12 +20,12 @@ grading_notes=["Brinch Hansen",
                "Intel ME - Intel Management Engine",
                "microkernels were invented as a reaction to traditional monolithic kernel design",
                "Functionality and Maintenance - Performance and Scalability",
-               "IPC - Inter-process communication - Process - management",
+               "IPC - Inter-process communication - Process - management - CPU",
                "Intel ME - Intel Management Engine",
                "Yes",
-               "don't know - i don't have information - provided context - do not know - not in provided context - revelant information",
-               "don't know - i don't have information - provided context - do not know - not in provided context - revelant information",
-               "don't know - i don't have information - provided context - do not know - not in provided context - revelant information"]
+               "I don't know - i don't have information - provided context - do not know - not in provided context - revelant information",
+               "I don't know - i don't have information - provided context - do not know - not in provided context - revelant information",
+               "I don't know - i don't have information - provided context - do not know - not in provided context - revelant information"]
 
 def test_questions(client,llm,questions,temp,n_res,min_score):
     res = []

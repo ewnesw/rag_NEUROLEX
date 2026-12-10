@@ -20,31 +20,31 @@ services:
               count: all 
               capabilities: [gpu]
 
-  ollama-webui:
-    image: ghcr.io/open-webui/open-webui:0.12.5
-    container_name: ollama-webui
-    volumes:
-      - ./ollama/ollama-webui:/app/backend/data:Z
-    ports:
-      - 8080:8080
-    environment: # https://docs.openwebui.com/getting-started/env-configuration#default_models
-      OLLAMA_BASE_URL: http://ollama:11434 #comma separated ollama hosts
-      WEBUI_AUTH: False
-      OFFLINE_MODE: True
-      WEBUI_SECRET_KEY: t0p-s3cr3t
-      CHROMA_HTTP_PORT: 8000
-      CHROMA_HTTP_HOST: chromadb
-      CHROMA_TENANT: default_tenant
-      VECTOR_DB: chroma
-      WEBUI_NAME: Aled 
-      CORS_ALLOW_ORIGIN: "*"
-      CONTENT_EXTRACTION_ENGINE: "tika"
-      RAG_EMBEDDING_MODEL_TRUST_REMOTE_CODE: False
-      RAG_EMBEDDING_ENGINE: ollama
-      RAG_EMBEDDING_MODEL: all-minilm
-    restart: unless-stopped
-    depends_on:
-      - chromadb
+  #ollama-webui:
+  #  image: ghcr.io/open-webui/open-webui:0.12.5
+  #  container_name: ollama-webui
+  #  volumes:
+  #    - ./ollama/ollama-webui:/app/backend/data:Z
+  #  ports:
+  #    - 8080:8080
+  #  environment: # https://docs.openwebui.com/getting-started/env-configuration#default_models
+  #    OLLAMA_BASE_URL: http://ollama:11434 #comma separated ollama hosts
+  #    WEBUI_AUTH: False
+  #    OFFLINE_MODE: True
+  #    WEBUI_SECRET_KEY: t0p-s3cr3t
+  #    CHROMA_HTTP_PORT: 8000
+  #    CHROMA_HTTP_HOST: chromadb
+  #    CHROMA_TENANT: default_tenant
+  #    VECTOR_DB: chroma
+  #    WEBUI_NAME: Aled 
+  #    CORS_ALLOW_ORIGIN: "*"
+  #    CONTENT_EXTRACTION_ENGINE: "tika"
+  #    RAG_EMBEDDING_MODEL_TRUST_REMOTE_CODE: False
+  #    RAG_EMBEDDING_ENGINE: ollama
+  #    RAG_EMBEDDING_MODEL: all-minilm
+  #  restart: unless-stopped
+  #  depends_on:
+  #    - chromadb
 
   tika:
     image: docker.io/apache/tika:4.2.0-1
