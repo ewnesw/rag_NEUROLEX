@@ -33,6 +33,9 @@ This application accept 2 environment variables which are :
 
 If the database contains already a collection with those parameter it won't rebuild again.
 
+Also the application needs access to two ports on your machine which are 11434 for Ollama and 7869 ofr the application. Be sure to let them available or change them in the compose.yml file.
+
+
 ## RUN
 
 simply run :
@@ -53,6 +56,10 @@ Be sure to teardown the rag application using
 ```shell
 podman-compose down rag
 ```
+
+Once launced the application can be reachhed on your browser using "localhost:7869", if you only want to reach the API you can use the subpath "/chat"
+
+
 
 Run the application with your environment variables :
 ```shell
