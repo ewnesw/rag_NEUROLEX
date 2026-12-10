@@ -26,6 +26,11 @@ There is also some directories containing key components for this project :
 
 Be careful, to run this project with the compose you need to have set up GPU acceleration on your container setup.
 
+This application accept 2 environment variables which are :
+- RAG_SSIZE for the size of chunks/embeddings stored in the database
+- RAG_OVERLAP for the overlap window size used for chunking
+
+If the database contains already a collection with those parameter it won't rebuild again.
 
 ## RUN
 
@@ -40,5 +45,11 @@ podman-compose up rag
 ```
 
 to run our rag application with all the logs.
+
+
+To run the test simply run :
+```shell
+python test.py
+```
 
 ## ADDITIONAL INFORMATIONS
