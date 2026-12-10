@@ -8,11 +8,12 @@ I choosed to talk about microkernel and what its graviting around such as distro
 
 ## PROJECT STRUCTURE
 
-You can find at the root two important files : 
+You can find at the root files : 
 - QUESTIONS.md which will be used for testing our rag
 - test.py for testing our rag
 - README.md ( this file ) 
 - compose.yml to run the project using docker/podman compose ( i personnaly used podman )
+- microkernel-<RAG_SSIZE>-<RAG_OVERLAP>-<temp>.md those files are for manual analysis in my report, they are output from test.py with different RAG_SSIZE/RAG_OVERLAP and temperature.
 
 There is also some directories containing key components for this project :
 - app/ containing rag.py and files.py for the custom RAG code
