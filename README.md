@@ -47,9 +47,29 @@ podman-compose up rag
 to run our rag application with all the logs.
 
 
-To run the test simply run :
+By default the application use a vector database with chunks of 50 with an overlap window of 10. if you want to change it:
+Be sure to teardown the rag application using 
+```shell
+podman-compose down rag
+```
+
+Run the application with your environment variables :
+```shell
+RAG_SSIZE=100 podman-compose up rag
+```
+
+
+To run the tests simply run :
 ```shell
 python test.py
 ```
 
 ## ADDITIONAL INFORMATIONS
+
+The model is hardcoded in the code if you want to change it be sure, to load it via ollama :
+```shell
+podman-compose up ollama
+```
+```shell
+podman exec -it ollama ollama pull <model>
+```

@@ -212,7 +212,7 @@ if __name__ == '__main__':
     ssize = os.environ.get("RAG_SSIZE")
     print(ssize)
     if ssize==None:
-        ssize=100
+        ssize=50
     ov = os.environ.get("RAG_OVERLAP")
     if ov==None:
         ov=int(ssize)/5
